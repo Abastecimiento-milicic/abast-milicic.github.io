@@ -2,5 +2,5 @@
 // FECHA DE ACTUALIZACIÓN — SECTOR: SEDE
 // Editá SOLO este archivo para cambiar la fecha mostrada cuando estás en SEDE
 // =========================================================================
-window.LAST_UPDATE_SEDE = "17/11/2026";
-window.MES_POR_DEFECTO_SEDE = "2026-10";
+window.LAST_UPDATE_SEDE = "01/12/2026";
+window.MES_POR_DEFECTO_SEDE = "2026-11";

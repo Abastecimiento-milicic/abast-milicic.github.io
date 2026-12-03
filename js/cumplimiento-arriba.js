@@ -13,6 +13,8 @@
   const CSV_ARRIBA_URL = "data/Base_Final_365_372.csv";
   const XLSX_ARRIBA_URL = "data/Base_Final_365_372.xlsx";
   const TARGET_OBRAS = ["00365", "00372", "365", "372"];
+  const MIN_ARRIBA_MONTH = "2025-12";
+  const MAX_ARRIBA_MONTH = "2026-12";
 
   let isArribaActive = false;
   let arribaRawRows = null;
@@ -281,7 +283,7 @@
         for (let i = 0; i < rawData.length; i++) {
           const r = rawData[i];
           const mk = r._ym || getMonthKeyFromRow(r);
-          if (!mk || mk === "2025-09" || mk < "2025-10") continue;
+          if (!mk || mk < MIN_ARRIBA_MONTH || mk > MAX_ARRIBA_MONTH) continue;
 
           const c2Raw = clean(r["CLASIFICACION 2"]);
           const c2Upper = c2Raw.toUpperCase();
@@ -324,6 +326,7 @@
           const c2Norm = (c2Upper.includes("ALMACEN") || c2Upper.includes("ALMACÉN") || c2Upper.includes("EQUIPOS MENORES")) ? "ALMACÉN" : c2Raw;
 
           const mk = r._ym || getMonthKeyFromRow(r);
+          if (!mk || mk < MIN_ARRIBA_MONTH || mk > MAX_ARRIBA_MONTH) continue;
           const at = toNumber(r["ENTREGADOS AT"]);
           const ft = toNumber(r["ENTREGADOS FT"]);
           const no = toNumber(r["NO ENTREGADOS"]);
@@ -551,7 +554,9 @@
     }
 
     const hiddenMonths = getHiddenChartMonths();
-    const months = [...monthsSet].sort().filter(m => !hiddenMonths.has(m));
+    const months = [...monthsSet]
+      .sort()
+      .filter(m => m >= MIN_ARRIBA_MONTH && m <= MAX_ARRIBA_MONTH && !hiddenMonths.has(m));
 
     const elMes = document.getElementById("cumpl_chartMes");
     const elTend = document.getElementById("cumpl_chartTendencia");

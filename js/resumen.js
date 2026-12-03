@@ -348,7 +348,7 @@
         arribaRawData = (parsedArriba.rows || []).map(r => {
           r._ym = parseYearMonth(r[colFecArr]);
           return r;
-        }).filter(r => r._ym && r._ym !== "2025-09" && r._ym >= "2025-10");
+        }).filter(r => r._ym && r._ym >= "2025-12" && r._ym <= "2026-12");
         if (parsedArriba.rows && parsedArriba.rows.length) {
           window._sharedArribaData = { headers: parsedArriba.headers, rows: parsedArriba.rows };
         }

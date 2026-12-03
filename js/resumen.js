@@ -345,10 +345,22 @@
       if (textArriba && textArriba.length > 50 && !textArriba.trim().startsWith("<")) {
         const parsedArriba = parseCSV(textArriba);
         const colFecArr = (parsedArriba.headers || []).find(h => /entrega\s+esperada/i.test(h)) || "FECHA ENTREGA ESPERADA";
+        let maxCumplYM = "";
+        for (let i = 0; i < cumplRawData.length; i++) {
+          const ym = cumplRawData[i]._ym;
+          if (ym && ym > maxCumplYM) maxCumplYM = ym;
+        }
+        if (!maxCumplYM) {
+          const now = new Date();
+          maxCumplYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+        }
+        const [maxY, maxM] = maxCumplYM.split("-");
+        const minArribaYM = `${parseInt(maxY, 10) - 1}-${maxM}`;
+
         arribaRawData = (parsedArriba.rows || []).map(r => {
           r._ym = parseYearMonth(r[colFecArr]);
           return r;
-        }).filter(r => r._ym && r._ym >= "2025-12" && r._ym <= "2026-12");
+        }).filter(r => r._ym && r._ym >= minArribaYM && r._ym <= maxCumplYM);
         if (parsedArriba.rows && parsedArriba.rows.length) {
           window._sharedArribaData = { headers: parsedArriba.headers, rows: parsedArriba.rows };
         }

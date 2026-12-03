@@ -13,13 +13,13 @@
   const CSV_ARRIBA_URL = "data/Base_Final_365_372.csv";
   const XLSX_ARRIBA_URL = "data/Base_Final_365_372.xlsx";
   const TARGET_OBRAS = ["00365", "00372", "365", "372"];
-  const MIN_ARRIBA_MONTH = "2025-12";
-  const MAX_ARRIBA_MONTH = "2026-12";
 
   let isArribaActive = false;
   let arribaRawRows = null;
   let arribaHeaders = [];
   let isLoading = false;
+  let loadedWithStdData = false;
+  let activeArribaWindow = null;
 
   const COLORS = {
     blue: "#3b82f6",
@@ -116,6 +116,28 @@
 
   function monthKey(d) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  }
+
+  /**
+   * Calcula dinámicamente la ventana móvil de 13 meses (mismo mes del año anterior
+   * hasta el último mes presente en la base estándar, p. ej. 2025-12..2026-12,
+   * y al mes siguiente 2026-01..2027-01).
+   */
+  function getRollingMonthWindow(stdData) {
+    let maxYM = "";
+    if (Array.isArray(stdData) && stdData.length) {
+      for (let i = 0; i < stdData.length; i++) {
+        const ym = stdData[i]._ym || getMonthKeyFromRow(stdData[i]);
+        if (ym && ym > maxYM) maxYM = ym;
+      }
+    }
+    if (!maxYM) {
+      const now = new Date();
+      maxYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    }
+    const parts = maxYM.split("-");
+    const minYM = `${parseInt(parts[0], 10) - 1}-${parts[1]}`;
+    return { minYM, maxYM };
   }
 
   function getMonthKeyFromRow(r) {
@@ -277,13 +299,18 @@
 
         arribaHeaders = fields;
 
+        const stdData = (window.getCumplimientoData ? window.getCumplimientoData() : []);
+        const { minYM, maxYM } = getRollingMonthWindow(stdData);
+        activeArribaWindow = { minYM, maxYM };
+        loadedWithStdData = stdData.length > 0;
+
         // Normalización y pre-cálculo rápido de campos numéricos y claves
         // 1. Filas de Mina Arriba para las obras 365 y 372
         const targetArribaRows = [];
         for (let i = 0; i < rawData.length; i++) {
           const r = rawData[i];
           const mk = r._ym || getMonthKeyFromRow(r);
-          if (!mk || mk < MIN_ARRIBA_MONTH || mk > MAX_ARRIBA_MONTH) continue;
+          if (!mk || mk < minYM || mk > maxYM) continue;
 
           const c2Raw = clean(r["CLASIFICACION 2"]);
           const c2Upper = c2Raw.toUpperCase();
@@ -314,7 +341,6 @@
         }
 
         // 2. Filas de todas las demás obras desde la base estándar
-        const stdData = (window.getCumplimientoData ? window.getCumplimientoData() : []);
         const otherStandardRows = [];
         for (let i = 0; i < stdData.length; i++) {
           const r = stdData[i];
@@ -326,7 +352,7 @@
           const c2Norm = (c2Upper.includes("ALMACEN") || c2Upper.includes("ALMACÉN") || c2Upper.includes("EQUIPOS MENORES")) ? "ALMACÉN" : c2Raw;
 
           const mk = r._ym || getMonthKeyFromRow(r);
-          if (!mk || mk < MIN_ARRIBA_MONTH || mk > MAX_ARRIBA_MONTH) continue;
+          if (!mk || mk < minYM || mk > maxYM) continue;
           const at = toNumber(r["ENTREGADOS AT"]);
           const ft = toNumber(r["ENTREGADOS FT"]);
           const no = toNumber(r["NO ENTREGADOS"]);
@@ -554,9 +580,10 @@
     }
 
     const hiddenMonths = getHiddenChartMonths();
+    const win = activeArribaWindow || getRollingMonthWindow(window.getCumplimientoData ? window.getCumplimientoData() : []);
     const months = [...monthsSet]
       .sort()
-      .filter(m => m >= MIN_ARRIBA_MONTH && m <= MAX_ARRIBA_MONTH && !hiddenMonths.has(m));
+      .filter(m => m >= win.minYM && m <= win.maxYM && !hiddenMonths.has(m));
 
     const elMes = document.getElementById("cumpl_chartMes");
     const elTend = document.getElementById("cumpl_chartTendencia");
@@ -1363,6 +1390,16 @@
   }
 
   window.addEventListener("cumplimientoDataReady", () => {
+    if (!loadedWithStdData) {
+      arribaRawRows = null;
+      activeArribaWindow = null;
+      if (isArribaActive) {
+        loadArribaData(true).then(() => {
+          if (isArribaActive) applyArribaAll();
+        }).catch(() => {});
+        return;
+      }
+    }
     scheduleBackgroundPreload();
   });
 

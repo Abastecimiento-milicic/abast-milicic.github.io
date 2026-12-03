@@ -2371,16 +2371,15 @@ EQUIPOS MENORES = if List.Sum({[PREPARACION], [TRANSPORTEyALM]}) > 0 then 1 else
                     r["CARACTER ALMACEN RECEPCION 1"] = carAlm;
 
                     // LIBERACION SOLPED CS
-                    const tAprobSolped = Number(r["TIEMPO DE APROBACION SOLPED"]);
-                    r["LIBERACION SOLPED CS"] = (["ZPAN","ZPAI","ZPAS"].includes(cd) && !isNaN(tAprobSolped) && tAprobSolped > 2) ? tAprobSolped - 2 : null;
+                   const tAprobSolped = daysBetween(fSolpedEmi, fSolpedAprob);
+                  r["LIBERACION SOLPED CS"] = (["ZPAN","ZPAI","ZPAS"].includes(cd) && tAprobSolped !== null && tAprobSolped > 2) ? tAprobSolped - 2 : null;
 
                     // COLOCACION OC CS
-                    const tColococ = Number(r["COLOCACION OC"]);
-                    r["COLOCACION OC CS"] = (gc === "LOCAL CS" && ["ZPAN","ZPAI"].includes(cd) && !isNaN(tColococ) && tColococ > (cd === "ZPAN" ? 5 : 2)) ? tColococ - (cd === "ZPAN" ? 5 : 2) : null;
-
+                    const tColococ = daysBetween(fSolpedAprob, fOcEmi);
+                   r["COLOCACION OC CS"] = (gc === "LOCAL CS" && ["ZPAN","ZPAI"].includes(cd) && tColococ !== null && tColococ > (cd === "ZPAN" ? 5 : 2)) ? tColococ - (cd === "ZPAN" ? 5 : 2) : null;
                     // LIBERACION OC CS
-                    const tAprobOc = Number(r["TIEMPOS DE APROBACION OC"]);
-                    r["LIBERACION OC CS"] = (["ZPAN","ZPAI"].includes(cd) && gc === "LOCAL CS" && !isNaN(tAprobOc) && tAprobOc > 2) ? tAprobOc - 2 : null;
+                   const tAprobOc = daysBetween(fOcEmi, fOcAprob);
+                    r["LIBERACION OC CS"] = (["ZPAN","ZPAI"].includes(cd) && gc === "LOCAL CS" && tAprobOc !== null && tAprobOc > 2) ? tAprobOc - 2 : null;
 
                     // ENTREGA DEL PROVEEDOR CS
                     r["ENTREGA DEL PROVEEDOR CS"] = (["ZPAN","ZPAI"].includes(cd) && gc === "LOCAL CS" && r["DIF_ENTREGA_SELLO"] !== null && r["DIF_ENTREGA_SELLO"] < 0) ? Math.abs(r["DIF_ENTREGA_SELLO"]) : null;

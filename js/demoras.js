@@ -1565,45 +1565,25 @@
         {bg: "#f3e8ff", text: "#6b21a8", cell: "rgba(243, 232, 255, 0.4)"}, {bg: "#f3e8ff", text: "#6b21a8", cell: "rgba(243, 232, 255, 0.4)"}, {bg: "#f3e8ff", text: "#6b21a8", cell: "rgba(243, 232, 255, 0.4)"},
         {bg: "#fce7f3", text: "#be185d", cell: "rgba(252, 231, 243, 0.4)"}, {bg: "#fce7f3", text: "#be185d", cell: "rgba(252, 231, 243, 0.4)"}, {bg: "#f3f4f6", text: "#374151", cell: "rgba(243, 244, 246, 0.4)"}
       ];
-    } else if (areaName === "ALMACÉN" || areaName === "ALMACEN" || areaName === "ALMACN") {
+     else if (areaName === "ALMACÉN" || areaName === "ALMACEN" || areaName === "ALMACN") {
       extraHeaders = ["F. SELLO", "F. RECEPCION", "F. PICKING", "F. CARGA", "T. RECEPCIÓN", "T. PICKING", "DEMORA ALM. ROS.", "DEMORA ALM. SJ"];
       extraFields = [
         r => r["FECHA SELLO"],
         r => r["FECHA RECEPCION"],
         r => r["FECHA PICKING"],
         r => r["FECHA DE CARGA"],
-        r => r["PRIMERA RECEPCIÓN - TIEMPOS RECEPCIÓN"] !== undefined ? r["PRIMERA RECEPCIÓN - TIEMPOS RECEPCIÓN"] : r["dREGISTRO DE RECEPCION"],
-        r => r["TIEMPO PICKING"] !== undefined ? r["TIEMPO PICKING"] : r["dPICKING"],
-        r => {
-          if (r["ALMACEN ROSARIO"] !== null && r["ALMACEN ROSARIO"] !== undefined && r["ALMACEN ROSARIO"] !== "") return r["ALMACEN ROSARIO"];
-          const dAlm = getCleanVal(r["dALMACEN"]);
-          const carAlm = String(r["CARACTER ALMACEN RECEPCION 1"] || r["CARACTER ALMACEN"] || r["ALMACEN RECEPCION 1"] || r["ALMACÉN"] || r["ALMACEN"] || "").toUpperCase();
-          const cd = String(r["CLASE DE DOC"] || r["CLASE DE DOCUMENTO COMPRAS"] || r["CLASE DE DOCUMENTO"] || "").toUpperCase().trim();
-          const opRos = getCleanVal(r["OPERADOR PICKING ROSARIO"]);
-          if (dAlm !== null) {
-            if (["ZPAN", "ZPAI"].includes(cd) && carAlm.includes("ROSARIO") && dAlm > 6) return dAlm - 6;
-            if (cd === "ZPAS" && opRos === 1 && dAlm > 10) return dAlm - 10;
-          }
-          return null;
-        },
-        r => {
-          if (r["ALMACEN SAN JUAN"] !== null && r["ALMACEN SAN JUAN"] !== undefined && r["ALMACEN SAN JUAN"] !== "") return r["ALMACEN SAN JUAN"];
-          const dAlm = getCleanVal(r["dALMACEN"]);
-          const carAlm = String(r["CARACTER ALMACEN RECEPCION 1"] || r["CARACTER ALMACEN"] || r["ALMACEN RECEPCION 1"] || r["ALMACÉN"] || r["ALMACEN"] || "").toUpperCase();
-          const cd = String(r["CLASE DE DOC"] || r["CLASE DE DOCUMENTO COMPRAS"] || r["CLASE DE DOCUMENTO"] || "").toUpperCase().trim();
-          const opSj = getCleanVal(r["OPERADOR PICKING SJ"]);
-          if (dAlm !== null) {
-            if (["ZPAN", "ZPAI"].includes(cd) && carAlm.includes("SAN JUAN") && dAlm > 6) return dAlm - 6;
-            if (cd === "ZPAS" && opSj === 1 && dAlm > 10) return dAlm - 10;
-          }
-          return null;
-        }
+        r => r["dREGISTRO DE RECEPCION"] !== undefined ? r["dREGISTRO DE RECEPCION"] : getDaysDiff(r["FECHA SELLO"], r["FECHA RECEPCION"]),
+        r => r["dPICKING"] !== undefined ? r["dPICKING"] : getDaysDiff(r["FECHA RECEPCION"], r["FECHA PICKING"]),
+        r => r["ALMACEN ROSARIO"],
+        r => r["ALMACEN SAN JUAN"]
       ];
       extraColors = [
         {bg: "#e0f2fe", text: "#0369a1", cell: "rgba(224, 242, 254, 0.4)"}, {bg: "#e0f2fe", text: "#0369a1", cell: "rgba(224, 242, 254, 0.4)"}, {bg: "#e0f2fe", text: "#0369a1", cell: "rgba(224, 242, 254, 0.4)"}, {bg: "#e0f2fe", text: "#0369a1", cell: "rgba(224, 242, 254, 0.4)"}, 
         {bg: "#dcfce3", text: "#166534", cell: "rgba(220, 252, 227, 0.4)"}, {bg: "#dcfce3", text: "#166534", cell: "rgba(220, 252, 227, 0.4)"}, 
         {bg: "#ffedd5", text: "#9a3412", cell: "rgba(255, 237, 213, 0.4)"}, {bg: "#ffedd5", text: "#9a3412", cell: "rgba(255, 237, 213, 0.4)"}
-      ];    } else if (areaName === "EQUIPOS MENORES") {
+      ];
+    }
+      else if (areaName === "EQUIPOS MENORES") {
       extraHeaders = ["F. EMISION", "F. PICKING", "F. CONTAB. VL", "DÍAS PREP.", "DEMORA PREP.", "DÍAS TRANSP.", "DEMORA TRANSP."];
       extraFields = [
         r => r["FECHA DE EMISION NECESIDAD"],

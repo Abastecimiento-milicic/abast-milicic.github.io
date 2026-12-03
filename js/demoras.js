@@ -2277,13 +2277,126 @@ EQUIPOS MENORES = if List.Sum({[PREPARACION], [TRANSPORTEyALM]}) > 0 then 1 else
                     
                     // DIF_ENTREGA_SELLO
                     r["DIF_ENTREGA_SELLO"] = ["ZPAN", "ZPAI"].includes(cd) ? daysBetween(fSello, fEntregaEsperada) : null;
+// === CALCULO DE PLAZO EFECTIVO (Plazo Corto vs Plazo Largo) ===
+                    const calcPlazoEfectivo = () => {
+                      const clasif = cleanText(r["CLASIFICACION"]).toUpperCase();
+                      const padAlm = (val) => (/^\d{1,3}$/.test(val) ? val.padStart(4, "0") : val);
+                      const almRec = padAlm(cleanText(r["ALMACEN RECEPCION 1"]));
+                      const almOC = padAlm(cleanText(r["ALMACEN OC"]));
+                      const almEfectivo = almRec !== "" ? almRec : almOC;
+                      const prioNum = Number(r["PRIORIDAD"]);
+                      const plBase = Number(r["PLAZO LOGISTICO"]) || 0;
+                      const nroVA = Number(r["NRO. VA01/VA21"]);
+
+                      if (
+                        clasif === "PEDIDOS DE INFORMACION" ||
+                        (clasif === "SEDE (CENTRO DE COSTO)" && cliente !== "0004 SERVICIO TECNICO PROYECTO") ||
+                        clasif === "REAP. DE MATERIALES"
+                      ) {
+                        return 0;
+                      }
+
+                      const prioridadesPlazo4 = new Set([1, 2, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 19, 20]);
+                      const almacenesPlazo1 = new Set([
+                        "0026", "0035", "0038", "0223", "0314", "0341", "0365", "0368",
+                        "0372", "0374", "0375", "0376", "P374", "0377", "0378", "0379"
+                      ]);
+                      const almacenesValidos = new Set([
+                        "1200", "2000", "2001", "2200", "3000", "3200",
+                        "MM05", "MM08", "MM10", "MM13",
+                        "MR03", "MR05", "MR06", "MR07", "MR13", "MR14", "MR20", "MR23", "MR42",
+                        "UT07", "UT08"
+                      ]);
+                      const clientesPlazo1 = new Set([
+                        "00001 GENERAL SEDE", "00004 LEGALES ROSARIO", "00005 TALLER", "00006 CONSTRUCTORA",
+                        "0007 COMERCIAL OF LICITACION", "00008 ABASTECIMIENTO", "00009 AGASA", "00010 LOGISTICA",
+                        "00012 MTTO SEDE", "00013 Servicios Generales", "00014 SISTEMAS", "00015 RRHH",
+                        "00016 CALIDAD", "00016 SEGURIDAD E HIGIENE", "00018 EQUIPOS", "00020 RENTAL",
+                        "00022 DIRECTORIO", "00027 SEDE ACINDAR", "00029-AMPLIACION SEDE ROSARIO",
+                        "0004 SERVICIO TECNICO PROYECTO", "00040-Comunic y Sustentabilidad",
+                        "00041 COMPRAS EQUIPOS", "00042 ADMINISTRACIÓN", "00298 Añelo",
+                        "00001 GENERAL SEDE&#160", "00029 -AMPLIACION SEDE SJ", "GEOTEXTIL"
+                      ]);
+
+                      const plazoClienteViejo = {
+                        "00035 CASA SAN LUIS-MM": 17,
+                        "00223 Comp Amb Santa Fe": 12,
+                        "00314 CASA Olavarría": 12,
+                        "00341 Mov. Suelos San Luis": 17,
+                        "00365 RIO TINTO": 16,
+                        "00368-YPF Acueducto TBH": 9,
+                        "00372 UTE 372 GEO POSCO II": 16,
+                        "00374 TERMINAL PUNTA COLORADA": 18,
+                        "00375 YPF OLEODUCTO PR-LP": 10,
+                        "0376 VELADERO FASE 8B /SAN JUAN": 9,
+                        "00377-YPF 3° loop": 19,
+                        "00379 – VELADERO FASE 8C": 9
+                      };
+
+                      const plazoClienteNuevo = {
+                        "00035 CASA SAN LUIS-MM": 16,
+                        "00223 Comp Amb Santa Fe": 11,
+                        "00314 CASA Olavarría": 11,
+                        "00341 Mov. Suelos San Luis": 16,
+                        "00365 RIO TINTO": 20,
+                        "00372 UTE 372 GEO POSCO II": 20,
+                        "00374 TERMINAL PUNTA COLORADA": 17,
+                        "00376 VELADERO FASE 8B /SAN JUAN": 8,
+                        "00377-YPF 3° loop": 18,
+                        "00379 – VELADERO FASE 8C": 8,
+                        "00378 YPF – Oleoducto Cnel. Pringle": 11
+                      };
+
+                      const isOct2026OrLater = fEntregaEsperada && fEntregaEsperada >= new Date(2026, 9, 1);
+                      const plazoClienteEfectivo = isOct2026OrLater
+                        ? (plazoClienteNuevo[cliente] ?? null)
+                        : (plazoClienteViejo[cliente] ?? null);
+
+                      // A) REGLA ESPECIAL ALMACENES 4401 Y 4403
+                      if ((cd === "ZPAN" || cd === "ZPAI") && (almEfectivo === "4401" || almEfectivo === "4403")) {
+                        if (fEntregaEsperada && fEntregaEsperada >= new Date(2026, 9, 1)) return 5;
+                        if (fEntregaEsperada && fEntregaEsperada > new Date(2026, 2, 31)) return 7;
+                        return 0;
+                      }
+
+                      // B) REGLA PLAZO = 0 POR ALMACÉN ESTÁTICO
+                      if ((cd === "ZPAN" || cd === "ZPAI") && almacenesPlazo1.has(almRec)) return 0;
+
+                      // C) ALMACÉN VACÍO + ALMACÉN OC EN LISTA PLAZO 1
+                      if ((cd === "ZPAN" || cd === "ZPAI") && almRec === "" && almacenesPlazo1.has(almOC)) return 0;
+
+                      // D) CLIENTES ESPECIALES -> PLAZO = 0
+                      if (clientesPlazo1.has(cliente)) return 0;
+
+                      // E) PRIORIDAD -> PLAZO = 4 SOLO SI EL ALMACÉN ES VÁLIDO
+                      if (
+                        prioridadesPlazo4.has(prioNum) &&
+                        cd !== "ZPIN" &&
+                        (almacenesValidos.has(almRec) || (almRec === "" && almacenesValidos.has(almOC)))
+                      ) {
+                        return 4;
+                      }
+
+                      // F) ALMACÉN VACÍO + ALMACÉN OC VÁLIDO -> PLAZO CLIENTE
+                      if ((cd === "ZPAN" || cd === "ZPAI") && almRec === "" && almacenesValidos.has(almOC)) {
+                        return plazoClienteEfectivo !== null ? plazoClienteEfectivo : plBase;
+                      }
+
+                      // G) LÓGICA ORIGINAL
+                      if ((cd === "ZPAN" || cd === "ZPAI") && almacenesValidos.has(almRec)) {
+                        return plazoClienteEfectivo !== null ? plazoClienteEfectivo : plBase;
+                      }
+                      if (nroVA === 1000082485) return 0;
+
+                      return plBase;
+                    };
 
                     // dPLAZO DE ENTREGA
                     let dPlazo = null;
                     if (["ZPAN", "ZPAI"].includes(cd)) {
                       const base = fOcEntrega1 || fOcEntrega;
-                      const pl = Number(r["PLAZO LOGISTICO"]);
-                      const adjExpected = (fEntregaEsperada && !isNaN(pl)) ? new Date(fEntregaEsperada.getTime() - pl * 24 * 60 * 60 * 1000) : fEntregaEsperada;
+                      const pl = calcPlazoEfectivo();
+                      const adjExpected = fEntregaEsperada ? new Date(fEntregaEsperada.getTime() - pl * 24 * 60 * 60 * 1000) : fEntregaEsperada;
                       dPlazo = daysBetween(base, adjExpected);
                     }
                     r["dPLAZO DE ENTREGA"] = dPlazo;

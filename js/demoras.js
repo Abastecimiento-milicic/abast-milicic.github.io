@@ -1565,7 +1565,7 @@
         {bg: "#f3e8ff", text: "#6b21a8", cell: "rgba(243, 232, 255, 0.4)"}, {bg: "#f3e8ff", text: "#6b21a8", cell: "rgba(243, 232, 255, 0.4)"}, {bg: "#f3e8ff", text: "#6b21a8", cell: "rgba(243, 232, 255, 0.4)"},
         {bg: "#fce7f3", text: "#be185d", cell: "rgba(252, 231, 243, 0.4)"}, {bg: "#fce7f3", text: "#be185d", cell: "rgba(252, 231, 243, 0.4)"}, {bg: "#f3f4f6", text: "#374151", cell: "rgba(243, 244, 246, 0.4)"}
       ];
-     else if (areaName === "ALMACÉN" || areaName === "ALMACEN" || areaName === "ALMACN") {
+    } else if (areaName === "ALMACÉN" || areaName === "ALMACEN" || areaName === "ALMACN") {
       extraHeaders = ["F. SELLO", "F. RECEPCION", "F. PICKING", "F. CARGA", "T. RECEPCIÓN", "T. PICKING", "DEMORA ALM. ROS.", "DEMORA ALM. SJ"];
       extraFields = [
         r => r["FECHA SELLO"],

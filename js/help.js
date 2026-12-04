@@ -14,7 +14,7 @@
     overlay.innerHTML = `
     <div class="help-modal" id="helpModal">
       <div class="help-modal-header">
-        <span class="help-modal-icon">ℹ️</span>
+        <span class="help-modal-icon" id="helpIcon">ℹ️</span>
         <span class="help-modal-title" id="helpTitle"></span>
         <button class="help-modal-close" id="helpClose" aria-label="Cerrar ayuda">✕</button>
       </div>
@@ -43,7 +43,9 @@
     });
 
     // ── Abrir ───────────────────────────────────────────────────────────────
-    function openHelp(title, html) {
+    function openHelp(title, html, icon) {
+        const iconEl = document.getElementById('helpIcon');
+        if (iconEl) iconEl.textContent = icon || 'ℹ️';
         document.getElementById('helpTitle').textContent = title;
         document.getElementById('helpBody').innerHTML = html;
         overlay.classList.add('help-overlay--open');

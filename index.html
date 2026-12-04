@@ -465,6 +465,33 @@
               </div>
             </div>
 
+            <!-- Lamparita explicativa del gráfico de cumplimiento -->
+            <button id="cumpl_btnInfoGrafico" class="chart-icon-btn chart-bulb-btn" type="button" title="Cómo leer el gráfico de cumplimiento" aria-label="Cómo leer el gráfico de cumplimiento" onclick="openHelp('Cómo leer el Gráfico de Cumplimiento', `
+              <p>Los pedidos se agrupan por mes según su <strong>Fecha de Entrega Esperada</strong>.</p>
+
+              <h4>📊 Barras apiladas (Eje izquierdo · 0% a 100%)</h4>
+              <ul>
+                <li><span class=&quot;cumpl-help-dot&quot; style=&quot;background:#10b981;&quot;></span><strong>Entregados a Tiempo (AT):</strong> pedidos entregados en la fecha comprometida o antes. Muestra cantidad y porcentaje; si queda por debajo del objetivo, se resalta con borde rojo y alerta <strong>⚠</strong>.</li>
+                <li><span class=&quot;cumpl-help-dot&quot; style=&quot;background:#f59e0b;&quot;></span><strong>Entregados Fuera de Tiempo (FT):</strong> pedidos entregados luego de la fecha comprometida.</li>
+                <li><span class=&quot;cumpl-help-dot&quot; style=&quot;background:#ef4444;&quot;></span><strong>No Entregados (NE):</strong> pedidos comprometidos del mes que todavía no fueron entregados (etiqueta roja superior).</li>
+              </ul>
+
+              <h4>📈 Líneas de evolución y referencias</h4>
+              <ul>
+                <li><span class=&quot;cumpl-help-dot&quot; style=&quot;background:#7c3aed;&quot;></span><strong>%AT Acumulado (violeta):</strong> para cada mes se suman todos los pedidos Entregados a Tiempo desde el primer mes visible hasta ese mes, se divide por la suma acumulada de Comprometidos (AT + FT + NE) del mismo período y se multiplica por 100: <code>(Σ Entregados AT / Σ Comprometidos) × 100</code>.</li>
+                <li><span class=&quot;cumpl-help-dot&quot; style=&quot;background:#3b82f6;&quot;></span><strong>Promedio días de demora (azul · Eje derecho):</strong> días promedio de atraso considerando únicamente pedidos con demora mayor a 0 días.</li>
+                <li><strong>Líneas punteadas de objetivo:</strong> meta de cumplimiento <strong>75%</strong> (2025) / <strong>78%</strong> (2026) y límite máximo de demora promedio de <strong>7 días</strong> (<code>Lím 7 d</code>).</li>
+              </ul>
+
+              <div class=&quot;hm-tip&quot;>💡 <strong>Modo &ldquo;Medir cumplimiento arriba&rdquo;:</strong> al activarlo, las obras <strong>00365 (Río Tinto)</strong> y <strong>00372 (Posco II)</strong> se miden según la fecha en que llegó el pedido a mina y no a la base.</div>
+            `, '💡')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2v2M5 5l1.4 1.4M19 5l-1.4 1.4" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"></path>
+                <path d="M12 6.5a5 5 0 0 0-3 9c.5.4.9 1 1 1.8h4c.1-.8.5-1.4 1-1.8a5 5 0 0 0-3-9z" fill="#ffffff"></path>
+                <path d="M10 19.8h4" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"></path>
+              </svg>
+            </button>
+
             <button class="help-btn" onclick="openHelp('Cumplimiento — Métricas y Gráfico Mensual', `
               <h4>📊 Métricas y Gráfico de Cumplimiento</h4>
               <p>Este panel unificado integra la comparativa del <strong>Mes Seleccionado</strong> frente al <strong>Acumulado de los últimos 12 meses</strong> (excluyendo el mes vigente para cálculos acumulados), junto con el gráfico de barras apiladas mensual.</p>
@@ -618,6 +645,24 @@
         <div class="panel-title" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
           <span>TENDENCIA DE CUMPLIMIENTO</span>
           <div class="panel-title-actions">
+            <!-- Lamparita explicativa del gráfico de tendencia -->
+            <button id="cumpl_btnInfoTendencia" class="chart-icon-btn chart-bulb-btn" type="button" title="Cómo leer el gráfico de tendencia" aria-label="Cómo leer el gráfico de tendencia" onclick="openHelp('Cómo leer el Gráfico de Tendencia', `
+              <p>Muestra la evolución mensual del cumplimiento en porcentaje (0% a 100%), agrupado según la <strong>Fecha de Entrega Esperada</strong>.</p>
+
+              <h4>📈 Líneas del gráfico</h4>
+              <ul>
+                <li><span class=&quot;cumpl-help-dot&quot; style=&quot;background:#10b981;&quot;></span><strong>A Tiempo % (verde):</strong> porcentaje mensual de pedidos entregados en la fecha comprometida o antes. Si queda por debajo del objetivo (<strong>78%</strong>), se resalta en rojo con alerta <strong>⚠</strong>.</li>
+                <li><span class=&quot;cumpl-help-dot&quot; style=&quot;background:#f59e0b;&quot;></span><strong>Fuera Tiempo % (naranja):</strong> porcentaje mensual de pedidos entregados luego de la fecha comprometida.</li>
+                <li><span class=&quot;cumpl-help-dot&quot; style=&quot;background:#7c3aed;&quot;></span><strong>%AT Acumulado (violeta):</strong> para cada mes se suman todos los pedidos Entregados a Tiempo desde el primer mes visible hasta ese mes, se divide por la suma acumulada de Comprometidos (AT + FT + NE) del mismo período y se multiplica por 100: <code>(Σ Entregados AT / Σ Comprometidos) × 100</code>.</li>
+              </ul>
+            `, '💡')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2v2M5 5l1.4 1.4M19 5l-1.4 1.4" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"></path>
+                <path d="M12 6.5a5 5 0 0 0-3 9c.5.4.9 1 1 1.8h4c.1-.8.5-1.4 1-1.8a5 5 0 0 0-3-9z" fill="#ffffff"></path>
+                <path d="M10 19.8h4" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"></path>
+              </svg>
+            </button>
+
             <button class="help-btn" onclick="openHelp('Gráfico — Tendencia de Cumplimiento', `
               <p>Indica la tendencia/comportamiento de estos indicadores:<br>
                                     🔹Entregados a término (AT)<br>
@@ -766,7 +811,25 @@
       </aside>
 
       <section class="panel">
-        <div class="panel-title">DISPONIBILIDAD DE MATERIALES<span id="mm_activeFiltersSummary" class="st-active-filters-summary"></span></div>
+        <div class="panel-title" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span>DISPONIBILIDAD DE MATERIALES</span><span id="mm_activeFiltersSummary" class="st-active-filters-summary"></span>
+          </div>
+          <button id="mm_btnInfoTarjetas" class="chart-bulb-btn" type="button" title="Cómo leer las tarjetas de disponibilidad" aria-label="Cómo leer las tarjetas de disponibilidad" onclick="openHelp('Disponibilidad de Materiales — Tarjetas', `
+            <h4>📦 Indicadores</h4>
+            <ul>
+              <li><strong>CANT MATERIALES:</strong> cantidad total de materiales (posiciones) planificados en el Maestro de Materiales para los filtros activos.</li>
+              <li><strong>CANT DISPONIBLE:</strong> cantidad de esos materiales que actualmente cuentan con stock en <strong>Libre utilización &gt; 0</strong>.</li>
+              <li><strong>DISPONIBLE (%):</strong> porcentaje de materiales con stock disponible sobre el total planificado. Se calcula como: <code>(Cant. Disponible / Cant. Materiales) × 100</code>.</li>
+            </ul>
+          `, '💡')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2v2M5 5l1.4 1.4M19 5l-1.4 1.4" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"></path>
+              <path d="M12 6.5a5 5 0 0 0-3 9c.5.4.9 1 1 1.8h4c.1-.8.5-1.4 1-1.8a5 5 0 0 0-3-9z" fill="#ffffff"></path>
+              <path d="M10 19.8h4" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"></path>
+            </svg>
+          </button>
+        </div>
         <div class="panel-body">
           <div class="kpi-grid kpi-grid-3" style="width: 100%;">
             <div class="kpi kpi-blue">
@@ -821,7 +884,28 @@
           <div class="mm-card">
             <div class="mm-two">
               <div class="mm-block">
-                <div class="mm-block-title">ESTADOS</div>
+                <div class="mm-block-title">
+                  <span>ESTADOS</span>
+                  <button id="mm_btnInfoEstados" class="chart-bulb-btn" style="margin-left: auto;" type="button" title="Cómo leer el gráfico de Estados" aria-label="Cómo leer el gráfico de Estados" onclick="openHelp('Cómo leer el Gráfico de Estados', `
+                    <p>Muestra la distribución de los materiales planificados según su nivel actual de stock respecto al <strong>Punto de Pedido (PP)</strong> y al <strong>Stock Máximo</strong>, expresado en cantidad y porcentaje.</p>
+
+                    <h4>📊 Clasificación de estados</h4>
+                    <ul>
+                      <li><span class=&quot;cumpl-help-dot&quot; style=&quot;background:#ef4444;&quot;></span><strong>1 - Stock nulo:</strong> materiales sin stock disponible (<code>Libre utilización = 0</code>).</li>
+                      <li><span class=&quot;cumpl-help-dot&quot; style=&quot;background:#1d4ed8;&quot;></span><strong>2 - Menor al PP:</strong> materiales con stock disponible por debajo del Punto de Pedido (requieren atención o reposición).</li>
+                      <li><span class=&quot;cumpl-help-dot&quot; style=&quot;background:#16a34a;&quot;></span><strong>3 - Mayor al PP:</strong> materiales con stock dentro del rango normal (igual o mayor al Punto de Pedido y sin superar el máximo).</li>
+                      <li><span class=&quot;cumpl-help-dot&quot; style=&quot;background:#f59e0b;&quot;></span><strong>4 - Mayor a Stock Máximo:</strong> materiales cuyo stock supera el máximo planificado.</li>
+                    </ul>
+
+                    <div class=&quot;hm-tip&quot;>💡 Podés descargar el detalle en Excel de cada clasificación desde los botones que figuran en la leyenda debajo del gráfico.</div>
+                  `, '💡')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 2v2M5 5l1.4 1.4M19 5l-1.4 1.4" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"></path>
+                      <path d="M12 6.5a5 5 0 0 0-3 9c.5.4.9 1 1 1.8h4c.1-.8.5-1.4 1-1.8a5 5 0 0 0-3-9z" fill="#ffffff"></path>
+                      <path d="M10 19.8h4" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"></path>
+                    </svg>
+                  </button>
+                </div>
                 <div class="mm-donut-wrap">
                   <div id="mm_donutEstados" class="mm-donut" aria-label="Gráfico circular"></div>
                 </div>
@@ -830,7 +914,28 @@
 
               <div class="mm-block">
                 <div class="mm-block-title-row">
-                  <div class="mm-block-title">VALORIZACIÓN DE STOCK</div>
+                  <div class="mm-block-title">
+                    <span>VALORIZACIÓN DE STOCK</span>
+                    <button id="mm_btnInfoValorizacion" class="chart-bulb-btn" style="margin-left: auto;" type="button" title="Cómo leer la Valorización de Stock" aria-label="Cómo leer la Valorización de Stock" onclick="openHelp('Cómo leer la Valorización de Stock', `
+                      <p>Muestra el valor económico del stock en <strong>libre utilización</strong> agrupado por <strong>RUBRO</strong> para el almacén seleccionado, ordenado de mayor a menor valor.</p>
+
+                      <h4>📋 Columnas de la tabla</h4>
+                      <ul>
+                        <li><strong>RUBRO:</strong> familia o categoría a la que pertenece el material.</li>
+                        <li><strong>Valor libre utilización:</strong> monto total ($) del stock disponible en libre utilización correspondiente a ese rubro.</li>
+                        <li><strong>% del total:</strong> participación porcentual del rubro sobre el valor total del stock: <code>(Valor del rubro / Total general) × 100</code>.</li>
+                        <li><strong>% acumulado:</strong> suma progresiva del <code>% del total</code> desde el rubro de mayor valor hasta la fila actual (permite identificar qué rubros concentran la mayor parte del valor).</li>
+                      </ul>
+
+                      <div class=&quot;hm-tip&quot;>💡 <strong>Alertas en rojo:</strong> los rubros <strong>?</strong>, <strong>VACÍO / SIN RUBRO</strong> u <strong>OBSOLETO</strong> se resaltan en rojo. Podés bajar el listado de esos códigos desde el botón <strong>⬇ SIN RUBRO</strong> del menú lateral para gestionar su corrección.</div>
+                    `, '💡')">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 2v2M5 5l1.4 1.4M19 5l-1.4 1.4" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"></path>
+                        <path d="M12 6.5a5 5 0 0 0-3 9c.5.4.9 1 1 1.8h4c.1-.8.5-1.4 1-1.8a5 5 0 0 0-3-9z" fill="#ffffff"></path>
+                        <path d="M10 19.8h4" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"></path>
+                      </svg>
+                    </button>
+                  </div>
                 </div>
                 <div style="display: none !important;">
                   <button id="mm_btnDLStoNuloPP_old" type="button">
@@ -871,12 +976,39 @@
       </section>
 
       <section class="panel">
-        <div class="panel-title">EVOLUCIÓN POR MES
-          <button class="help-btn" onclick="openHelp('Gráfico — Evolución por Mes', `
-            <p>Línea de tiempo que muestra cómo <strong>evolucionó la disponibilidad (%) mes a mes</strong>.</p>
-            <p>Podés filtrar por obra con el selector que aparece sobre el gráfico.</p>
-            <div class=&quot;hm-tip&quot;>💡 Si seleccionás &ldquo;Todas&rdquo;, verás la disponibilidad promedio de todos los almacenes.</div>
-          `)" title="Ayuda sobre la evolución por mes">ℹ</button>
+        <div class="panel-title" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+          <span>EVOLUCIÓN POR MES</span>
+          <div style="display: inline-flex; align-items: center; gap: 8px;">
+            <button id="mm_btnInfoEvolucion" class="chart-bulb-btn" type="button" title="Cómo leer la Evolución por Mes" aria-label="Cómo leer la Evolución por Mes" onclick="openHelp('Cómo leer la Evolución por Mes', `
+              <p>Muestra la evolución mensual del inventario combinando la cantidad promedio de materiales por estado de stock y el porcentaje promedio de disponibilidad.</p>
+
+              <h4>📊 Barras apiladas (Eje izquierdo · Cantidades promedio)</h4>
+              <ul>
+                <li><span class=&quot;cumpl-help-dot&quot; style=&quot;background:#f59e0b;&quot;></span><strong>Cantidad promedio mayor a Stock Máximo:</strong> ítems que superan el stock máximo planificado.</li>
+                <li><span class=&quot;cumpl-help-dot&quot; style=&quot;background:#16a34a;&quot;></span><strong>Cantidad promedio Mayor a PP:</strong> ítems con stock en rango normal.</li>
+                <li><span class=&quot;cumpl-help-dot&quot; style=&quot;background:#1d4ed8;&quot;></span><strong>Cantidad promedio Menor a PP:</strong> ítems por debajo del Punto de Pedido.</li>
+                <li><span class=&quot;cumpl-help-dot&quot; style=&quot;background:#d32f2f;&quot;></span><strong>Cantidad promedio Stock Nulo:</strong> ítems sin stock disponible (etiqueta superior).</li>
+              </ul>
+
+              <h4>📈 Línea de disponibilidad (Eje derecho · %)</h4>
+              <ul>
+                <li><span class=&quot;cumpl-help-dot&quot; style=&quot;background:#065f46;&quot;></span><strong>% Promedio de disponibilidad (verde oscuro):</strong> porcentaje promedio de disponibilidad de materiales en cada mes.</li>
+              </ul>
+
+              <div class=&quot;hm-tip&quot;>💡 Con el filtro de <strong>Cliente (Almacén)</strong> podés ver la evolución individual de una obra o el promedio general de todas las obras cuando no hay filtro seleccionado.</div>
+            `, '💡')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2v2M5 5l1.4 1.4M19 5l-1.4 1.4" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"></path>
+                <path d="M12 6.5a5 5 0 0 0-3 9c.5.4.9 1 1 1.8h4c.1-.8.5-1.4 1-1.8a5 5 0 0 0-3-9z" fill="#ffffff"></path>
+                <path d="M10 19.8h4" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"></path>
+              </svg>
+            </button>
+            <button class="help-btn" onclick="openHelp('Gráfico — Evolución por Mes', `
+              <p>Línea de tiempo que muestra cómo <strong>evolucionó la disponibilidad (%) mes a mes</strong>.</p>
+              <p>Podés filtrar por obra con el selector que aparece sobre el gráfico.</p>
+              <div class=&quot;hm-tip&quot;>💡 Si seleccionás &ldquo;Todas&rdquo;, verás la disponibilidad promedio de todos los almacenes.</div>
+            `)" title="Ayuda sobre la evolución por mes">ℹ</button>
+          </div>
         </div>
         <div class="panel-body">
           <div class="mm-card">
@@ -1070,20 +1202,6 @@
         <div class="loading-text">Cargando servicios...</div>
       </div>
 
-      <!-- Banner Informativo Estilo SaaS (Recuadro Azul) -->
-      <div class="serv-notice-banner">
-        <div class="serv-notice-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="16" x2="12" y2="12"></line>
-            <line x1="12" y1="8" x2="12.01" y2="8"></line>
-          </svg>
-        </div>
-        <div class="serv-notice-text">
-          Este reporte contempla las VA tipo <strong>ZPAN</strong> y <strong>ZPAI</strong> de clientes (obras) cuyo GC es <strong>24, 25, 26, 16 ó 04</strong>, y posiciones con Tipo de Ítem <strong>"SERVICIOS"</strong> (aun si pertenecen a otro GC). No se muestran los servicios ya finalizados (sin cantidades pendientes de recepción y con fecha vencida).
-        </div>
-      </div>
-
       <aside class="st-sidebar">
         <div class="st-sidebar-toprow">
           <div class="st-sector-switcher">
@@ -1132,6 +1250,15 @@
             <span>RESUMEN DE PEDIDOS POR ESTADO</span>
             <span id="serv_activeFiltersSummary" class="st-active-filters-summary"></span>
           </div>
+          <button id="serv_btnInfo" class="chart-bulb-btn" type="button" title="Alcance del reporte de Servicios" aria-label="Alcance del reporte de Servicios" onclick="openHelp('Servicios — Alcance del Reporte', `
+            <p>Este reporte contempla las VA tipo <strong>ZPAN</strong> y <strong>ZPAI</strong> de clientes (obras) cuyo GC es <strong>24, 25, 26, 16 ó 04</strong>, y posiciones con Tipo de Ítem <strong>&ldquo;SERVICIOS&rdquo;</strong> (aun si pertenecen a otro GC).</p>
+          `, '💡')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2v2M5 5l1.4 1.4M19 5l-1.4 1.4" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"></path>
+              <path d="M12 6.5a5 5 0 0 0-3 9c.5.4.9 1 1 1.8h4c.1-.8.5-1.4 1-1.8a5 5 0 0 0-3-9z" fill="#ffffff"></path>
+              <path d="M10 19.8h4" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"></path>
+            </svg>
+          </button>
         </div>
         <div class="panel-body" style="padding: 18px; overflow-x: auto;">
           <table id="serv_tablaResumen" class="serv-resumen-table">
@@ -1333,6 +1460,28 @@
           <p class="emrf-subtitle">Cuenta de Compensación <b>2101011001</b> | Fecha de Actualización: <b id="emrf_fechaActualizacion">05/10/2026</b> | Fuentes: <b>MLAR, MMAR, U003 y U365</b></p>
         </div>
         <div class="emrf-header-actions">
+          <button id="emrf_btnInfo" class="chart-bulb-btn" type="button" title="Guía operativa — Control de Partidas EM/RF" aria-label="Guía operativa — Control de Partidas EM/RF" onclick="openHelp('Control de Partidas Abiertas SAP (EM/RF)', `
+            <p>Supervisa las partidas abiertas de la cuenta de compensación <strong>EM/RF (2101011001)</strong> para las sociedades <strong>MLAR, MMAR, U003 y U365</strong>.</p>
+
+            <h4>📑 Estados Contables EM/RF</h4>
+            <ul>
+              <li><strong>TIENE RECEPCIÓN - FALTA FACTURA:</strong> existe mercadería o servicio recepcionado (Haber) pendiente de facturación.</li>
+              <li><strong>TIENE FACTURA - FALTA RECEPCIÓN:</strong> existe factura contabilizada (Debe) pendiente de recepción física.</li>
+              <li><strong>COMPENSABLE (Saldo $0):</strong> el Debe y el Haber coinciden (<code>Saldo Neto = $0</code>) y la partida está lista para compensar en SAP.</li>
+            </ul>
+
+            <h4>📌 Columna ESTADO de Vencimiento</h4>
+            <ul>
+              <li><strong>TIENE RECEPCIÓN - FALTA FACTURA:</strong> es <strong>VENCIDA</strong> si la recepción fue contabilizada hace <strong>21 días o más</strong> respecto a la fecha de corte, y <strong>VIGENTE</strong> si tiene menos de 21 días.</li>
+              <li><strong>TIENE FACTURA - FALTA RECEPCIÓN:</strong> es <strong>VENCIDA</strong> si la fecha de entrega de la Orden de Compra (<strong>FE OC</strong>) ya venció, y <strong>VIGENTE</strong> si aún está en plazo.</li>
+            </ul>
+          `, '💡')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2v2M5 5l1.4 1.4M19 5l-1.4 1.4" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"></path>
+              <path d="M12 6.5a5 5 0 0 0-3 9c.5.4.9 1 1 1.8h4c.1-.8.5-1.4 1-1.8a5 5 0 0 0-3-9z" fill="#ffffff"></path>
+              <path d="M10 19.8h4" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"></path>
+            </svg>
+          </button>
           <button id="emrf_btnExcel" class="btn-emrf-excel" title="Descargar archivo Excel oficial formateado">
             <span>📥 Descargar Reporte en Excel</span>
           </button>

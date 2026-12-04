@@ -168,6 +168,44 @@
   box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
 }
 
+.page-cumplimiento .chart-icon-btn.chart-bulb-btn {
+  width: 34px !important;
+  height: 26px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  border: 1px solid #d97706 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45) !important;
+  animation: cumplBulbGlow 2.3s ease-in-out infinite;
+}
+
+.page-cumplimiento .chart-icon-btn.chart-bulb-btn:hover {
+  background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%) !important;
+  border-color: #b45309 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.8) !important;
+  transform: scale(1.1);
+  animation: none;
+}
+
+@keyframes cumplBulbGlow {
+  0%, 100% {
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45), 0 0 0 0 rgba(251, 191, 36, 0.55);
+  }
+  50% {
+    box-shadow: 0 2px 12px rgba(245, 158, 11, 0.78), 0 0 0 5px rgba(251, 191, 36, 0);
+  }
+}
+
+.cumpl-help-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
 .page-cumplimiento .chart-filter-badge {
   position: absolute;
   top: -3px;

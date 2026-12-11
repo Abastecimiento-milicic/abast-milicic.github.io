@@ -354,7 +354,9 @@
               <h4>Mes de Entrega</h4>
               <p>Seleccioná uno o varios meses (formato <em>MMM-AAAA</em>) para acotar el período analizado.</p>
               <h4>⬇ Descargar NO entregados</h4>
-              <p>Exporta en CSV el listado de pedidos no entregados según los filtros activos.</p>
+              <p>Exporta en Excel el listado de pedidos no entregados según los filtros activos.</p>
+              <h4>⬇ Descargar CUMPLIDOS FT</h4>
+              <p>Exporta en Excel el listado de pedidos cumplidos fuera de término según los filtros activos.</p>
               <div class=&quot;hm-tip&quot;>💡 Si no seleccionás ningún filtro, se muestran todos los datos disponibles.</div>
             `)" title="Ayuda sobre los filtros">ℹ</button>
           </div>
@@ -415,7 +417,7 @@
           </div>
 
           <!-- Tarjeta Pedidos Incompletos -->
-          <div class="compras-only-filter" style="display: none; order: 5; width: 100%;"><button id="cumpl_btnDownloadFT" class="btn" type="button" style="width: 100%;">⬇ Descargar FUERA de término</button></div><div id="cumpl_incompletosCard" class="card-incomplete" style="order: 10; background: #ffffff; border: 1px solid var(--border-light, #e2e8f0); border-radius: var(--radius-md, 8px); padding: 10px 8px; text-align: center; box-shadow: var(--shadow-xs, 0 1px 2px rgba(0,0,0,0.05)); display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; border-top: 3px solid var(--col-amber, #f59e0b); position: relative;">
+          <div id="cumpl_incompletosCard" class="card-incomplete" style="order: 10; background: #ffffff; border: 1px solid var(--border-light, #e2e8f0); border-radius: var(--radius-md, 8px); padding: 10px 8px; text-align: center; box-shadow: var(--shadow-xs, 0 1px 2px rgba(0,0,0,0.05)); display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; border-top: 3px solid var(--col-amber, #f59e0b); position: relative;">
             <span style="font-size: 0.78rem; font-weight: 800 !important; color: #dc2626 !important; text-transform: uppercase; letter-spacing: 0.03em; display: block; margin-bottom: 6px;">PEDIDOS INCOMPLETOS: <span id="cumpl_countIncompletos" style="font-size: 0.88rem; font-weight: 800 !important; color: #dc2626 !important;">0</span></span>
             <!-- inline count moved above -->
             <button id="cumpl_btnDownloadIncompletos" class="btn" style="width: 100%;">
@@ -423,10 +425,14 @@
             </button>
           </div>
 
-          <!-- Botón Descargar NO entregados -->
+          <!-- Botones Descargar NO entregados y CUMPLIDOS FT -->
           <div style="width: 100%;">
-            <button id="cumpl_btnDownloadBase" class="btn compras-only-filter" type="button" style="display: none; width: 100%; margin-bottom: 8px;">⬇ Descargar Base Completa</button><button id="cumpl_btnDownloadNO" class="btn" style="width: 100%;">
+            <button id="cumpl_btnDownloadBase" class="btn compras-only-filter" type="button" style="display: none; width: 100%; margin-bottom: 8px;">⬇ Descargar Base Completa</button>
+            <button id="cumpl_btnDownloadNO" class="btn" type="button" style="width: 100%;">
               ⬇ Descargar NO entregados
+            </button>
+            <button id="cumpl_btnDownloadFT" class="btn" type="button" style="width: 100%; margin-top: 8px;">
+              ⬇ Descargar CUMPLIDOS FT
             </button>
             <div class="hint" style="text-align: center;">Exporta Excel / CSV</div>
           </div>
@@ -2563,8 +2569,8 @@
   
   <script src="js/demoras.js?v=20261211_084024"></script>
   <script src="js/resumen.js?v=20261211_084024"></script>
-  <script src="js/cumplimiento.js?v=20261211_084024"></script>
-  <script src="js/cumplimiento-arriba.js?v=20261211_084024"></script>
+  <script src="js/cumplimiento.js?v=20261211_120000"></script>
+  <script src="js/cumplimiento-arriba.js?v=20261211_120000"></script>
   <script src="js/analisis-mm.js?v=20261211_084024"></script>
   <script src="js/evolucion.js?v=20261211_084024"></script>
   <script src="js/servicios.js?v=20261211_084024"></script>

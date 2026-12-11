@@ -1295,6 +1295,52 @@
     URL.revokeObjectURL(url);
   }
 
+  function downloadCumplidosFTArriba() {
+    const rows = getFilteredRows(false);
+    const ftRows = rows.filter(r => toNumber(r["ENTREGADOS FT FINAL"]) > 0);
+
+    if (!ftRows.length) {
+      alert("No hay CUMPLIDOS FT en Mina para el filtro actual.");
+      return;
+    }
+
+    ftRows.forEach(r => {
+      if (!r["LOTE"]) {
+        r["LOTE"] = r["MB51 para consultas 2.Lote"] || r["Lote"] || "";
+      }
+    });
+
+    let cols = arribaHeaders.length ? [...arribaHeaders] : Object.keys(ftRows[0]);
+    if (!cols.includes("LOTE")) {
+      const idxDesc = cols.indexOf("DESCRIPCION ITEM");
+      if (idxDesc !== -1) {
+        cols.splice(idxDesc + 1, 0, "LOTE");
+      } else {
+        cols.unshift("LOTE");
+      }
+    }
+
+    const escapeCSV = (v) => {
+      const s = (v ?? "").toString();
+      if (/[;"\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+      return s;
+    };
+
+    const headerLine = cols.map(escapeCSV).join(";");
+    const dataLines = ftRows.map(r => cols.map(c => escapeCSV(r[c])).join(";"));
+    const csvContent = "\ufeff" + [headerLine, ...dataLines].join("\r\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `CUMPLIDOS_FT_MINA_ARRIBA_${Date.now()}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
   /* ============================
      TOGGLE ARRIBA MODE
   ============================ */
@@ -1475,6 +1521,17 @@
           e.stopImmediatePropagation();
           e.preventDefault();
           downloadNoEntregadosArriba();
+        }
+      }, true);
+    }
+
+    const btnDownloadFT = document.getElementById("cumpl_btnDownloadFT");
+    if (btnDownloadFT) {
+      btnDownloadFT.addEventListener("click", (e) => {
+        if (isArribaActive) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          downloadCumplidosFTArriba();
         }
       }, true);
     }

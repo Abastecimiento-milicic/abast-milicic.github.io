@@ -1499,6 +1499,10 @@
     return rows.filter(r => toNumber(r[NO_COL]) > 0);
   }
 
+  function getCumplidosFTRows(rows) {
+    return rows.filter(r => toNumber(r[FT_COL]) > 0);
+  }
+
   function getIncompletosRows(rows) {
     return rows.filter(r => {
       const estado = clean(r["ESTADO ITEM"]).toUpperCase();
@@ -1967,7 +1971,41 @@
           updateIncompletosCount();
         });
 
-        document.getElementById("cumpl_btnDownloadBase")?.addEventListener("click", () => { const rowsFilt = filteredRowsByAll(); if (!rowsFilt.length) { alert("No hay datos para el filtro actual."); return; } const cols = headers.slice(); const cliente = safeFilePart(selLabel("cumpl_clienteSelect")); const mes = safeFilePart(selLabel("cumpl_mesSelect")); downloadExcel(`BASE_COMPLETA_${cliente}_${mes}.csv`, rowsFilt, cols, "Base Completa"); }); document.getElementById("cumpl_btnDownloadFT")?.addEventListener("click", () => { const rowsFilt = filteredRowsByAll(); const ftRows = rowsFilt.filter(r => toNumber(r[FT_COL]) > 0); if (!ftRows.length) { alert("No hay entregas FUERA DE TÉRMINO para el filtro actual."); return; } const cols = headers.slice(); const cliente = safeFilePart(selLabel("cumpl_clienteSelect")); const mes = safeFilePart(selLabel("cumpl_mesSelect")); downloadExcel(`FUERA_DE_TERMINO_${cliente}_${mes}.csv`, ftRows, cols, "Fuera de Termino"); }); document.getElementById("cumpl_btnDownloadNO")?.addEventListener("click", () => { const rowsFilt = filteredRowsByAll();
+        document.getElementById("cumpl_btnDownloadBase")?.addEventListener("click", () => {
+          const rowsFilt = filteredRowsByAll();
+          if (!rowsFilt.length) {
+            alert("No hay datos para el filtro actual.");
+            return;
+          }
+          const cols = headers.slice();
+          const cliente = safeFilePart(selLabel("cumpl_clienteSelect"));
+          const mes = safeFilePart(selLabel("cumpl_mesSelect"));
+          downloadExcel(`BASE_COMPLETA_${cliente}_${mes}.csv`, rowsFilt, cols, "Base Completa");
+        });
+
+        document.getElementById("cumpl_btnDownloadFT")?.addEventListener("click", () => {
+          const rowsFilt = filteredRowsByAll();
+          const ftRows = getCumplidosFTRows(rowsFilt);
+
+          if (!ftRows.length) {
+            alert("No hay CUMPLIDOS FT para el filtro actual.");
+            return;
+          }
+
+          const cols = headers.slice();
+
+          const cliente = safeFilePart(selLabel("cumpl_clienteSelect"));
+          const c2 = safeFilePart(selLabel("cumpl_clasif2Select"));
+          const gc = safeFilePart(selLabel("cumpl_gcocSelect"));
+          const centro = safeFilePart(selLabel("centroSelect"));
+          const mes = safeFilePart(selLabel("cumpl_mesSelect"));
+
+          const filename = `CUMPLIDOS_FT_${cliente}_${c2}_${gc}_${centro}_${mes}.csv`;
+          downloadExcel(filename, ftRows, cols, "Cumplidos FT");
+        });
+
+        document.getElementById("cumpl_btnDownloadNO")?.addEventListener("click", () => {
+          const rowsFilt = filteredRowsByAll();
           // rowsFilt calculated without month filter above
           const noRows = getNoEntregadosRows(rowsFilt);
 

@@ -509,7 +509,7 @@
     const defaultSedeMonth = window.MES_POR_DEFECTO_SEDE || "2026-10";
     const prevValid = [...prevSet].filter(v => v && v !== "__ALL__" && months.includes(v));
 
-    if (isSede) {
+    if (isSede && !prevSet.has("__ALL__")) {
       // En SEDE, el filtro Mes de Entrega queda fijo en el mes vigente (Octubre)
       const targetMonth = (prevValid.length > 0 && prevValid[0])
         ? prevValid[0]

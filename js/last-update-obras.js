@@ -3,4 +3,4 @@
 // Editá SOLO este archivo para cambiar la fecha mostrada cuando estás en OBRAS
 // =========================================================================
 window.LAST_UPDATE_OBRAS = "10/12/2026";
-window.MES_POR_DEFECTO_OBRAS = "2026-10";
+window.MES_POR_DEFECTO_OBRAS = "2026-11";

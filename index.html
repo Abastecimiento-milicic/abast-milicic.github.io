@@ -257,6 +257,46 @@
       border-top-right-radius: 6px;
       border-bottom-right-radius: 6px;
     }
+    /* Panel full-width y altura exacta de viewport para pestaña SEGUIMIENTO (mantiene pestañas inferiores siempre fijas) */
+    body.page-seguimiento {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    body.page-seguimiento .topbar {
+      flex-shrink: 0;
+    }
+    body.page-seguimiento .tabs {
+      flex-shrink: 0;
+      margin: 0.45rem auto !important;
+      position: static;
+    }
+    body.page-seguimiento main.container,
+    body.page-seguimiento.is-app-fullscreen main.container {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-width: 100% !important;
+      width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    body.page-seguimiento #panel-seguimiento {
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+    }
+    #seguimientoFrame {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border: none;
+      display: block;
+      background: #f3f5f8;
+    }
 </style>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -309,6 +349,7 @@
     <button class="tab" data-tab="tiempos" onclick="window.switchTab('tiempos')">TIEMPOS / PRIORIDAD</button>
     <button class="tab" data-tab="emrf" onclick="window.switchTab('emrf')">CONTROL EM/RF</button>
     <button class="tab" data-tab="control-pedidos" onclick="window.switchTab('control-pedidos')">CONTROL DE PEDIDOS</button>
+    <button class="tab" data-tab="seguimiento" onclick="window.switchTab('seguimiento')">SEGUIMIENTO</button>
     <button class="tab sede-tab" data-sede-tab="sede" onclick="window.switchSedeTab('sede')" style="display: none;">SEDE</button><button class="tab sede-tab" data-sede-tab="sede_reap" onclick="window.switchSedeTab('sede_reap')" style="display: none;">REAP</button><button class="tab sede-tab" data-sede-tab="sede_pi" onclick="window.switchSedeTab('sede_pi')" style="display: none;">PEDIDOS DE INFORMACIÓN</button><button class="tab sede-tab" data-sede-tab="sede_servicios" onclick="window.switchSedeTab('sede_servicios')" style="display: none;">SERVICIOS</button>
   </nav>
 
@@ -2560,6 +2601,10 @@
       </div>
 </section>
 
+    <section id="panel-seguimiento" class="tab-panel" style="display: none; padding: 0; margin: 0;">
+      <iframe id="seguimientoFrame" data-src="seguimiento.html?v=20261211_134600" title="Seguimiento ZSTATUS"></iframe>
+    </section>
+
   </main>
 
   <script src="js/last-update-obras.js?v=20261211_084024"></script><script src="js/last-update-sede.js?v=20261211_084024"></script><script src="js/last-update-compras.js?v=20261211_084024"></script><script src="js/last-update-almacen.js?v=20261211_084024"></script><script src="js/last-update.js?v=20261211_084024"></script>
@@ -2590,7 +2635,8 @@
       'servicios': 'Análisis de servicios y subcontratos de obra',
       'tiempos': 'Cumplimiento por criticidad y tiempos de entrega',
       'emrf': 'Control de partidas abiertas SAP - Cuenta EM/RF (2101011001)',
-      'control-pedidos': 'Control de pedidos'
+      'control-pedidos': 'Control de pedidos',
+      'seguimiento': 'Seguimiento de pendientes ZSTATUS (ZUFARGLOG0909N)'
     };
 
     let wasSidebarCollapsedBeforeFs = false;
@@ -3004,6 +3050,7 @@
       else if (tabName === 'tiempos') body.classList.add('page-cumplimiento', 'has-st-sidebar');
       else if (tabName === 'emrf') body.classList.add('page-emrf', 'has-st-sidebar');
       else if (tabName === 'control-pedidos') body.classList.add('page-cumplimiento', 'has-st-sidebar');
+      else if (tabName === 'seguimiento') body.classList.add('page-seguimiento');
       if (wasCollapsed) body.classList.add('sidebar-collapsed');
 
       // Sincronizar fecha de actualización en la barra lateral
@@ -3062,6 +3109,11 @@
             if (typeof window.initControlPedidos === 'function') {
               window.initControlPedidos();
             }
+          }
+        } else if (tabName === 'seguimiento') {
+          const frame = document.getElementById('seguimientoFrame');
+          if (frame && !frame.getAttribute('src')) {
+            frame.setAttribute('src', frame.getAttribute('data-src') || 'seguimiento.html');
           }
         }
       }, 50);

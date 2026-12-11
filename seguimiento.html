@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEGUIMIENTO — Tablero ZSTATUS</title>
+  <script src="js/vendor/xlsx.full.min.js"></script>
+  <script src="js/vendor/exceljs.min.js"></script>
+  <style>
+    :root {
+      --sage-hdr: #b6d7a8;
+      --sage-hdr-hover: #a7cd97;
+      --sage-light: #d9ead3;
+      --sage-total: #e2f0d9;
+      --coral-bg: #f4cccc;
+      --coral-fg: #991b1b;
+      --coral-chart: #e5989b;
+      --yellow-bg: #fff2cc;
+      --yellow-fg: #92400e;
+      --yellow-chart: #fce08b;
+      --blue-bg: #cfe2f3;
+      --blue-fg: #1e40af;
+      --blue-chart: #9bc2e6;
+      --lav-bg: #e8dff5;
+      --lav-fg: #5b21b6;
+      --green-fg: #166534;
+      --green-chart: #a9d18e;
+      --gray-pill: #eef2f6;
+      --gray-fg: #334155;
+      --border-dark: #4b5563;
+      --border-soft: #cbd5e1;
+      --text: #1f2937;
+      --muted: #64748b;
+      --canvas-bg: #f3f5f8;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding-bottom: 56px;
+      font-family: "Segoe UI", Calibri, system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: var(--canvas-bg);
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .num, .mono { font-variant-numeric: tabular-nums; }
+
+    /* Cartel informativo SAP superior */
+    .sap-notice {
+      background: var(--blue-bg);
+      border-bottom: 1px solid #93b7db;
+      color: #1e3a5f;
+      padding: 7px 20px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+    .sap-notice code {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid #93b7db;
+      border-radius: 5px;
+      padding: 1px 7px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #0f294a;
+      user-select: all;
+    }
+
+    /* Barra superior de acciones */
+    .app-bar {
+      background: #ffffff;
+      border-bottom: 1px solid #d8dee6;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .app-bar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .file-pill {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .preset-group { display: inline-flex; gap: 4px; background: #f1f5f9; padding: 3px; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .preset-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .preset-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .preset-btn:hover:not(.active) { color: var(--text); }
+
+    .app-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      border-radius: 7px;
+      padding: 7px 13px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-sage {
+      background: var(--sage-hdr);
+      border-color: #6b8e5b;
+      color: #14361b;
+    }
+    .btn-sage:hover { background: var(--sage-hdr-hover); }
+    .btn-badge {
+      background: rgba(20, 54, 27, 0.14);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+    }
+
+    /* Hoja estilo planilla */
+    .sheet-outer {
+      max-width: 1520px;
+      margin: 16px auto 26px;
+      padding: 0 16px;
+    }
+    .sheet-paper {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+    .sheet-body {
+      padding: 18px 20px 14px;
+    }
+
+    /* Banner verde salvia superior */
+    .title-banner {
+      background: var(--sage-hdr);
+      border: 1px solid var(--border-dark);
+      padding: 5px 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .title-banner small { font-weight: 600; color: #334155; font-size: 0.78rem; }
+
+    /* Bloque superior: KPIs izquierda + Gráfico derecha */
+    .dash-top {
+      display: grid;
+      grid-template-columns: minmax(360px, 44%) minmax(420px, 56%);
+      gap: 24px;
+      margin-top: 14px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    @media (max-width: 1080px) { .dash-top { grid-template-columns: 1fr; } }
+
+    .left-kpi-layout {
+      display: block;
+      max-width: 430px;
+    }
+
+    .kpi-rows { display: flex; flex-direction: column; gap: 4px; }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: 1fr 122px;
+      align-items: center;
+      gap: 10px;
+    }
+    .kpi-row.spacer { margin-bottom: 8px; }
+    .kpi-lbl { font-size: 0.82rem; font-weight: 700; color: var(--text); }
+    .kpi-box {
+      border: 1px solid var(--border-dark);
+      padding: 3px 8px;
+      font-size: 0.83rem;
+      text-align: right;
+      background: #fff;
+      min-height: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .kpi-box.date-box {
+      justify-content: center;
+      padding: 1px 4px;
+    }
+    .kpi-box.date-box input {
+      border: none;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+      width: 100%;
+      text-align: center;
+      background: transparent;
+      outline: none;
+    }
+    .kpi-box.bg-sage { background: var(--sage-light); }
+    .kpi-box.bg-yellow { background: var(--yellow-bg); }
+    .kpi-box.bg-gray { background: var(--gray-pill); color: var(--gray-fg); }
+    .kpi-box.bold { font-weight: 800; }
+    .kpi-box.clickable { cursor: pointer; }
+    .kpi-box.clickable:hover { filter: brightness(0.96); }
+
+    /* Bloque derecho: Gráfico de barras horizontales */
+    .chart-single {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 175px;
+    }
+    .chart-single canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Barra de filtros sutil encima de la tabla */
+    .filter-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+    }
+    .filter-strip input, .filter-strip select {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 0.79rem;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .filter-strip input { flex: 1 1 200px; min-width: 160px; }
+    .filter-strip select { max-width: 190px; }
+    .filter-strip input:focus, .filter-strip select:focus { outline: none; border-color: #6b8e5b; }
+    .filter-count { margin-left: auto; font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+
+    /* Tabla principal estilo planilla pastel */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-dark);
+    }
+    table.sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      background: #fff;
+    }
+    table.sheet-table thead th {
+      background: var(--sage-hdr);
+      color: var(--text);
+      font-weight: 700;
+      text-align: center;
+      padding: 7px 6px;
+      border: 1px solid #6b7280;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    table.sheet-table thead th:hover { background: var(--sage-hdr-hover); }
+    table.sheet-table thead th .th-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    table.sheet-table thead th .sort-ind { font-size: 0.68rem; color: #374151; }
+
+    table.sheet-table tbody tr { cursor: pointer; transition: background 0.1s ease; }
+    table.sheet-table tbody tr:hover { background: #f8fafc; }
+    table.sheet-table tbody tr.row-overdue td { font-weight: 700; }
+    table.sheet-table tbody td {
+      padding: 5px 6px;
+      border: 1px solid var(--border-soft);
+      vertical-align: middle;
+    }
+    table.sheet-table tfoot td {
+      background: var(--sage-total);
+      border: 1px solid #6b7280;
+      padding: 7px 8px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    /* Pastillas pastel */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .pill-wide { width: 100%; justify-content: space-between; }
+    .pill-caret { font-size: 0.58rem; opacity: 0.55; }
+    .p-coral { background: var(--coral-bg); color: var(--coral-fg); }
+    .p-yellow { background: var(--yellow-bg); color: var(--yellow-fg); }
+    .p-blue { background: var(--blue-bg); color: var(--blue-fg); }
+    .p-sage { background: var(--sage-light); color: var(--green-fg); }
+    .p-lav { background: var(--lav-bg); color: var(--lav-fg); }
+    .p-gray { background: var(--gray-pill); color: var(--gray-fg); }
+    .pill-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .desc-main { font-weight: 600; color: inherit; }
+    .desc-sub { display: block; font-size: 0.7rem; color: var(--muted); font-weight: 400; }
+    table.sheet-table tbody tr td.days-neg { color: #dc2626; font-weight: 700; }
+    table.sheet-table tbody tr td.days-ok { color: var(--text); font-weight: 600; }
+
+    /* Pestañas inferiores fijas al pie de la pantalla (estilo Excel) */
+    .sheet-tabs {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: #f1f3f4;
+      border-top: 1px solid #cbd5e1;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .sheet-tab {
+      border: none;
+      background: transparent;
+      padding: 8px 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #4b5563;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      font-family: inherit;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sheet-tab:hover { background: rgba(0,0,0,0.04); }
+    .sheet-tab.active {
+      background: #ffffff;
+      color: #14532d;
+      border-bottom-color: #4d7c3f;
+      font-weight: 700;
+    }
+    .sheet-tab.tab-empty { opacity: 0.52; }
+    .sheet-tab.tab-empty.active { opacity: 1; }
+    .sheet-tab .tab-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .tab-cnt {
+      font-size: 0.69rem;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .sheet-tab.active .tab-cnt {
+      background: var(--sage-light);
+      color: #14532d;
+    }
+    .tab-sep {
+      width: 1px;
+      height: 18px;
+      background: #cbd5e1;
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    /* Drawer detalle */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42);
+      z-index: 80; display: none; justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(500px, 95vw); background: #fff; height: 100%; overflow-y: auto;
+      box-shadow: -8px 0 28px rgba(15, 23, 42, 0.2); display: flex; flex-direction: column;
+    }
+    .drawer-head {
+      background: var(--sage-hdr); color: var(--text); padding: 14px 18px;
+      border-bottom: 1px solid var(--border-dark);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      position: sticky; top: 0;
+    }
+    .drawer-close {
+      background: rgba(255,255,255,0.65); border: 1px solid #6b7280;
+      border-radius: 6px; width: 30px; height: 30px; cursor: pointer; font-weight: 700;
+    }
+    .drawer-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .detail-box { background: #f8fafc; border: 1px solid var(--border-soft); border-radius: 6px; padding: 8px 10px; }
+    .detail-box .k { font-size: 0.69rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .detail-box .v { font-size: 0.84rem; font-weight: 600; margin-top: 2px; }
+    .timeline { border-left: 2px solid var(--border-soft); margin-left: 8px; padding-left: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .tl-step { position: relative; }
+    .tl-step::before {
+      content: ""; position: absolute; left: -20px; top: 4px; width: 10px; height: 10px;
+      border-radius: 50%; background: #cbd5e1; border: 2px solid #fff;
+    }
+    .tl-step.done::before { background: #16a34a; }
+    .tl-step.pending::before { background: #dc2626; }
+    .tl-title { font-size: 0.81rem; font-weight: 700; }
+    .tl-meta { font-size: 0.75rem; color: var(--muted); }
+
+    /* Drag & Drop */
+    .drop-overlay {
+      position: fixed; inset: 0; background: rgba(31, 41, 55, 0.72);
+      z-index: 100; display: none; align-items: center; justify-content: center;
+    }
+    .drop-overlay.show { display: flex; }
+    .drop-box {
+      background: #fff; padding: 32px 42px; border-radius: 14px;
+      border: 3px dashed #6b8e5b; text-align: center;
+    }
+
+    .toast {
+      position: fixed; bottom: 56px; right: 20px; background: #1f2937; color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22); opacity: 0; transform: translateY(8px);
+      pointer-events: none; transition: all 0.2s ease; z-index: 120;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .empty-table-cta {
+      padding: 36px 20px !important;
+      text-align: center;
+      color: #475569;
+      background: #fafdf8;
+    }
+    .empty-table-cta code {
+      background: var(--blue-bg);
+      color: #0f294a;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: Consolas, "Courier New", monospace;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <!-- Cartel superior SAP -->
+  <div class="sap-notice">
+    <span>ℹ️ Utiliza la transacción</span>
+    <code>ZUFARGLOG0909N</code>
+    <span>Vista:</span>
+    <code>/COORDI</code>
+  </div>
+
+  <!-- Barra superior de herramientas -->
+  <div class="app-bar">
+    <div class="app-bar-left">
+      <span class="file-pill" id="filePill">📄 Sin archivo cargado</span>
+      <div class="preset-group" title="Elegí qué estados incluir en el tablero principal">
+        <button class="preset-btn active" data-scope="activos">Pendientes</button>
+        <button class="preset-btn" data-scope="todos">Todos los ítems</button>
+      </div>
+    </div>
+    <div class="app-bar-right">
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.xlsm" hidden />
+      <button class="btn" id="btnUpload" title="También podés arrastrar un .xlsx sobre la ventana">📂 Cargar Excel ZSTATUS</button>
+      <button class="btn btn-sage" id="btnDownloadExcel" disabled>
+        ⬇ Descargar Excel (14 hojas)
+        <span class="btn-badge num" id="exportCount">0</span>
+      </button>
+      <button class="btn" id="btnDownloadCsv" disabled>CSV</button>
+    </div>
+  </div>
+
+  <!-- Hoja estilo planilla pastel -->
+  <div class="sheet-outer">
+    <div class="sheet-paper" id="sheetPaper">
+      <div class="sheet-body">
+        <!-- VISTA PRINCIPAL (PENDIENTE + cualquier hoja operativa de la macro) -->
+        <div class="view-panel active" id="panel-pendientes">
+          <div class="title-banner">
+            <span id="bannerTitle">PENDIENTE</span>
+            <small id="bannerMeta"></small>
+          </div>
+
+          <div class="dash-top" id="dashTop">
+            <!-- Izquierda: KPIs -->
+            <div>
+              <div class="left-kpi-layout">
+                <div class="kpi-rows">
+                  <div class="kpi-row spacer">
+                    <span class="kpi-lbl">Fecha de Corte</span>
+                    <div class="kpi-box date-box"><input type="date" id="cutoffDate" /></div>
+                  </div>
+                  <div class="kpi-row">
+                    <span class="kpi-lbl">Ítems Totales (ZSTATUS)</span>
+                    <div class="kpi-box num" id="kpiTotal">0</div>
+                  </div>
+                  <div class="kpi-row">
+                    <span class="kpi-lbl" title="Estados: CUMPLIDO, ALMACENADO, CONSUMIDO">Cumplidos (Cump/Alm/Cons)</span>
+                    <div class="kpi-box bg-sage num" id="kpiCerrados" title="Solo CUMPLIDO, ALMACENADO y CONSUMIDO">0</div>
+                  </div>
+                  <div class="kpi-row">
+                    <span class="kpi-lbl" id="kpiPendLabel">Pendientes</span>
+                    <div class="kpi-box bg-yellow num" id="kpiPendientes">0</div>
+                  </div>
+                  <div class="kpi-row">
+                    <span class="kpi-lbl" title="Estados cerrados que no cuentan como cumplidos: CANCELADO, ERROR, PROCESADO, RECEPCIONADO">Cancelados / Otros cerr.</span>
+                    <div class="kpi-box bg-gray num clickable" id="kpiOtrosCerr" title="Clic para ver la pestaña Cancelados / Otros cerr.">0</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Derecha: Barras Horizontales (En Plazo vs Vencidos) -->
+            <div class="chart-single">
+              <canvas id="barChartCanvas" width="440" height="175"></canvas>
+            </div>
+          </div>
+
+          <!-- Filtros rápidos encima de la tabla -->
+          <div class="filter-strip">
+            <input type="text" id="fSearch" placeholder="🔍 Buscar por VA, SOLPED, OC, código, descripción o proveedor..." />
+            <select id="fCat"><option value="">Hoja Macro: Todas</option></select>
+            <select id="fEstado"><option value="">Estado: Todos</option></select>
+            <select id="fProv"><option value="">Proveedor: Todos</option></select>
+            <select id="fSort">
+              <option value="fecha_asc">Orden: Fecha esperada</option>
+              <option value="categoria">Orden: Hoja Macro</option>
+              <option value="proveedor">Orden: Proveedor (A–Z)</option>
+              <option value="va_asc">Orden: Nro. VA / Pos</option>
+              <option value="cant_desc">Orden: Mayor cant. pend.</option>
+            </select>
+            <button class="btn" id="btnClear" style="padding:5px 10px;font-size:0.76rem">Limpiar</button>
+            <span class="filter-count" id="tableCount">0 ítems</span>
+          </div>
+
+          <!-- Tabla principal pastel -->
+          <div class="table-wrap">
+            <table class="sheet-table">
+              <thead>
+                <tr>
+                  <th data-col="va"><span class="th-inner">VA / Doc. Ref <span class="sort-ind"></span></span></th>
+                  <th data-col="fechaEsperada"><span class="th-inner">📅 F. Esperada <span class="sort-ind"></span></span></th>
+                  <th data-col="proveedor"><span class="th-inner">🏢 Proveedor / Origen <span class="sort-ind"></span></span></th>
+                  <th data-col="descripcion"><span class="th-inner">Descripción del Ítem <span class="sort-ind"></span></span></th>
+                  <th data-col="diasVsEsperada"><span class="th-inner">Días <span class="sort-ind"></span></span></th>
+                  <th data-col="estado"><span class="th-inner">◉ Estado <span class="sort-ind"></span></span></th>
+                  <th data-col="macroSheet"><span class="th-inner">◉ Categoría <span class="sort-ind"></span></span></th>
+                  <th data-col="cantPend"><span class="th-inner">Cant. Pend. <span class="sort-ind"></span></span></th>
+                  <th data-col="fechaRecSello"><span class="th-inner">📅 F. Recep. / Sello <span class="sort-ind"></span></span></th>
+                  <th data-col="accion"><span class="th-inner">Acción / Notas <span class="sort-ind"></span></span></th>
+                </tr>
+              </thead>
+              <tbody id="tbodyPendientes"></tbody>
+              <tfoot id="tfootPendientes"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- VISTA PROVEEDORES -->
+        <div class="view-panel" id="panel-proveedores">
+          <div class="title-banner" style="margin-bottom:14px">
+            <span>RESUMEN DE PENDIENTES POR PROVEEDOR / STOCK</span>
+            <small>Hacé clic en un proveedor para filtrarlo en la pestaña Pendientes</small>
+          </div>
+          <div class="table-wrap">
+            <table class="sheet-table">
+              <thead>
+                <tr>
+                  <th>Proveedor / Origen</th>
+                  <th>Pendientes</th>
+                  <th>Vencidos</th>
+                  <th>En Plazo</th>
+                  <th>Unid. Pendientes</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyProveedores"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- VISTA ALM-CUMPLIDO / DATA COMPLETA -->
+        <div class="view-panel" id="panel-data">
+          <div class="title-banner" style="margin-bottom:10px">
+            <span id="dataTabTitle">DATA (BASE COMPLETA ZSTATUS)</span>
+            <small id="dataOrigMeta"></small>
+          </div>
+          <div class="filter-strip">
+            <input type="text" id="fDataSearch" placeholder="🔍 Filtrar por VA, código, descripción, estado, grupo compra, OC o proveedor..." />
+          </div>
+          <div class="table-wrap" style="max-height:66vh;overflow-y:auto">
+            <table class="sheet-table">
+              <thead>
+                <tr>
+                  <th>F. Emisión</th>
+                  <th>F. Esperada</th>
+                  <th>VA / Pos</th>
+                  <th>Hoja Macro</th>
+                  <th>Estado</th>
+                  <th>Gpo. Comp.</th>
+                  <th>Tipo</th>
+                  <th>Descripción</th>
+                  <th>Cant. Sol.</th>
+                  <th>OC</th>
+                  <th>Proveedor</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyData"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pestañas inferiores fijas estilo Excel (Tablero + 11 Hojas exactas de la Macro + Data + Proveedores) -->
+  <div class="sheet-tabs" id="sheetTabsBar"></div>
+
+  <!-- Overlay Drag & Drop -->
+  <div class="drop-overlay" id="dropOverlay">
+    <div class="drop-box">
+      <h2 style="margin:0 0 6px">Soltá tu archivo ZSTATUS (.xlsx)</h2>
+      <p style="margin:0;color:#475569;font-size:0.88rem">Se clasificará automáticamente en las 11 hojas de la macro y podrás descargar el Excel completo.</p>
+    </div>
+  </div>
+
+  <!-- Drawer detalle SAP -->
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer">
+      <div class="drawer-head">
+        <div>
+          <div style="font-size:0.74rem;font-weight:700;color:#334155" id="dSubtitle">VA</div>
+          <h3 style="margin:2px 0 0;font-size:0.98rem" id="dTitle">Detalle</h3>
+        </div>
+        <button class="drawer-close" id="drawerClose">✕</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Estados que cuentan como Cumplido en el KPI de % Cumplimiento
+    const CUMPLIDO_STATES = new Set([
+      "CUMPLIDO", "ALMACENADO", "CONSUMIDO"
+    ]);
+    // Reglas exactas de Module1.bas (ProcesarArchivoSAP): todos los estados cerrados
+    const CLOSED_DEFAULTS = new Set([
+      "CUMPLIDO", "CONSUMIDO", "CANCELADO", "ERROR", "ALMACENADO", "PROCESADO", "RECEPCIONADO"
+    ]);
+    const PICKEADO_STATES = new Set([
+      "PICKEADO", "DESPACHADO", "EMBALADO", "EMBALADO PARCIAL", "PICKEADO PARCIAL", "DESPACHADO PARCIAL"
+    ]);
+    const MM_TYPES = new Set([
+      "MATERIALES STOCK", "MATERIALES STOCK S/DEVOL", "MATERIALES STOCK C/DEVOL"
+    ]);
+    const MACRO_SHEETS = [
+      "MM", "COMPRA LOCAL", "MATERIALES", "PI", "SERVICIOS EQUIPOS",
+      "PIM-OT", "EQM", "SERVICIOS", "SUBCONTRATOS", "PICKEADO-DESPACHADO", "ALM-CUMPLIDO"
+    ];
+    const MACRO_OPEN_SHEETS = MACRO_SHEETS.filter((s) => s !== "ALM-CUMPLIDO");
+    const MACRO_DATE_COL_LETTERS = new Set([
+      "T", "U", "Y", "Z", "AG", "AH", "AJ", "AR", "AV", "BC", "BD", "BH", "BL", "BM", "BN", "BQ"
+    ]);
+
+    const PALETTE = {
+      sageHdr: "B6D7A8",
+      sageLight: "D9EAD3",
+      sageTotal: "E2F0D9",
+      coralBg: "F4CCCC",
+      coralFg: "991B1B",
+      coralChart: "#E5989B",
+      yellowBg: "FFF2CC",
+      yellowFg: "92400E",
+      orangeFg: "E07B00",
+      yellowChart: "#FCE08B",
+      blueBg: "CFE2F3",
+      blueFg: "1E40AF",
+      blueChart: "#9BC2E6",
+      lavBg: "E8DFF5",
+      lavFg: "5B21B6",
+      greenFg: "166534",
+      greenChart: "#A9D18E",
+      grayPill: "EEF2F6",
+      grayFg: "334155",
+      borderDark: "4B5563",
+      borderSoft: "CBD5E1",
+      textDark: "1F2937",
+    };
+
+    const TAB_DOT_COLORS = {
+      "pendientes": "#4d7c3f",
+      "MM": "#f59e0b",
+      "COMPRA LOCAL": "#eab308",
+      "MATERIALES": "#64748b",
+      "PI": "#8b5cf6",
+      "SERVICIOS EQUIPOS": "#0ea5e9",
+      "PIM-OT": "#ef4444",
+      "EQM": "#dc2626",
+      "SERVICIOS": "#3b82f6",
+      "SUBCONTRATOS": "#7c3aed",
+      "PICKEADO-DESPACHADO": "#22c55e",
+      "ALM-CUMPLIDO": "#16a34a",
+      "otros_cerrados": "#64748b",
+      "Data": "#94a3b8",
+      "proveedores": "#e5989b",
+    };
+
+    const state = {
+      sourceFile: "",
+      cliente: "",
+      rawHeaders: [],
+      rawRows: [],
+      cutoffDate: todayIso(),
+      scopeMode: "activos", // activos | todos
+      filters: { search: "", cat: "", estado: "", prov: "" },
+      sortMode: "fecha_asc",
+      colSort: null,
+      sortDir: 1,
+      activeTab: "pendientes", // pendientes | <MACRO_SHEET> | Data | proveedores
+      dataSearch: "",
+    };
+
+    function todayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function cleanStr(v) { return v === null || v === undefined ? "" : String(v).replace(/\u00a0/g, " ").trim(); }
+    function normHdr(v) { return cleanStr(v).replace(/\s+/g, " ").toUpperCase(); }
+    function toNum(v) { const n = Number(v); return Number.isFinite(n) ? n : 0; }
+    function fmtNum(n) { return Number(n || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 }); }
+
+    function colIndexToLetter(idx1) {
+      let n = idx1, s = "";
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+
+    function parseExcelDate(v) {
+      if (v === null || v === undefined || v === "") return "";
+      if (typeof v === "number" && v > 20000 && v < 80000) {
+        return new Date(Math.round((v - 25569) * 86400 * 1000)).toISOString().slice(0, 10);
+      }
+      if (v instanceof Date && !isNaN(v)) return v.toISOString().slice(0, 10);
+      const s = String(v).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+      return "";
+    }
+
+    function diffDays(isoTarget, isoBase) {
+      if (!isoTarget || !isoBase) return null;
+      return Math.round((new Date(isoTarget + "T00:00:00") - new Date(isoBase + "T00:00:00")) / 86400000);
+    }
+
+    function prioRank(p) { return p === "1" ? 0 : p === "2" ? 1 : 2; }
+
+    /* Clasificación 100% idéntica a Module1.bas */
+    function classifyMacro(r) {
+      const e = r.clase.toUpperCase();
+      const q = r.estado.toUpperCase();
+      const aa = r.grupoCompra.toUpperCase();
+      const p = r.tipo.toUpperCase();
+      const f = r.refCliente.toUpperCase();
+      const c2 = r.nroOrden;
+      const c3 = r.va;
+      const c12 = r.operadorVa;
+      const c13 = r.codigo;
+      const c14 = r.descripcion.toUpperCase();
+
+      // Regla 1: EQM
+      if (e === "ZPOE") return { sheet: "EQM", sub: q === "CUMPLIDO" ? "eq2" : "eq1" };
+      if (e === "ZPOD") return { sheet: "EQM", sub: "eq3" };
+      // Regla 2: ALM-CUMPLIDO
+      if (CLOSED_DEFAULTS.has(q)) return { sheet: "ALM-CUMPLIDO", sub: "alm" };
+      // Regla 3: PI
+      if (e === "ZPIN") return { sheet: "PI", sub: "pi" };
+      // Regla 4: PICKEADO-DESPACHADO
+      if (PICKEADO_STATES.has(q)) return { sheet: "PICKEADO-DESPACHADO", sub: "pic" };
+      // Regla 5: SERVICIOS
+      if (aa === "C15" || aa === "C23" || aa === "C24" || aa === "C25") return { sheet: "SERVICIOS", sub: "ser1" };
+      if (c14.includes("RDT ")) return { sheet: "SERVICIOS", sub: "ser2" };
+      // Regla 6: SUBCONTRATOS
+      if (aa === "C26") return { sheet: "SUBCONTRATOS", sub: "subc" };
+      // Regla 7: SERVICIOS EQUIPOS
+      if ((aa === "C03" || aa === "C04" || aa === "EFO") && p.includes("SERVICIOS")) return { sheet: "SERVICIOS EQUIPOS", sub: "seq" };
+      // Regla 8: PIM-OT
+      if (
+        (aa === "374" || aa === "C03" || aa === "C04" || aa === "EFO") &&
+        (f.includes("OT") || f.includes("PIM")) &&
+        (!p.includes("SERVICIOS") || !f.includes("REP "))
+      ) return { sheet: "PIM-OT", sub: "pim" };
+      if (!c2 && !c3 && !e && !f && !c13 && !p && c12 && c14) return { sheet: "PIM-OT", sub: "pim" };
+      // Regla 9: MM
+      if (MM_TYPES.has(p)) return { sheet: "MM", sub: "mm" };
+      // Regla 10: COMPRA LOCAL
+      if (aa === "374") return { sheet: "COMPRA LOCAL", sub: "cl" };
+      // Regla 11: MATERIALES
+      return { sheet: "MATERIALES", sub: "mat" };
+    }
+
+    function computePendingQty(r) {
+      if (CLOSED_DEFAULTS.has(r.estado.toUpperCase())) return 0;
+      if (r.pendAdj > 0 || r.pendRec > 0) return +(r.pendAdj + r.pendRec).toFixed(2);
+      return +Math.max(0, r.cantSol - r.cantAlm).toFixed(2);
+    }
+
+    function computeAction(r) {
+      const st = r.estado.toUpperCase();
+      if (st === "SIN TRATAMIENTO") return r.solped ? "Falta emitir OC (Compras)" : "Falta generar SOLPED / tratar";
+      if (st === "ADJUDICADO") return "Esperando entrega del proveedor";
+      if (st === "CUMPLIDO PARCIAL") return r.pendRec > 0 ? "Recepción parcial pendiente (OC)" : "Almacenamiento parcial pendiente (Stock)";
+      if (st === "EMBALADO" || st === "EMBALADO PARCIAL") return "Embalado en depósito — falta despacho";
+      if (st === "PICKEADO" || st === "PICKEADO PARCIAL") return "Pickeado en depósito — en preparación";
+      if (st === "DESPACHADO" || st === "DESPACHADO PARCIAL") return "En tránsito — pendiente de recepción";
+      if (st === "ALMACENADO") return "Almacenado en depósito";
+      return r.estado;
+    }
+
+    function buildNormalizedRecord(headers, rawArr, clienteFallback) {
+      const map = {};
+      for (let i = 0; i < headers.length; i++) {
+        map[headers[i]] = rawArr[i] ?? "";
+      }
+      const get = (k) => map[k] ?? "";
+      const row = {
+        cliente: cleanStr(get("CLIENTE")) || clienteFallback || "",
+        nroOrden: cleanStr(get("NRO DE ORDEN")),
+        va: cleanStr(get("NRO. VA01/VA21")),
+        pos: cleanStr(get("POS VA01/VA21")),
+        clase: cleanStr(get("CLASE DE DOC")),
+        refCliente: cleanStr(get("REF.CLIENTE")),
+        prioridad: cleanStr(get("PRIORIDAD")) || "0",
+        operadorVa: cleanStr(get("OPERADOR DE VA")),
+        codigo: cleanStr(get("CODIGO ITEM")),
+        descripcion: cleanStr(get("DESCRIPCION ITEM")),
+        cantSol: toNum(get("CANTIDAD SOLICITADA")),
+        tipo: cleanStr(get("TIPO DE ITEM")),
+        estado: cleanStr(get("ESTADO ITEM")),
+        fechaEmision: parseExcelDate(get("FECHA DE EMISION NECESIDAD")),
+        fechaEsperada: parseExcelDate(get("FECHA ENTREGA ESPERADA")),
+        solped: cleanStr(get("NRO. SOLPED")),
+        fechaSolped: parseExcelDate(get("FECHA EMISION SOLPED")),
+        fechaAprobSolped: parseExcelDate(get("FECHA APROBACION SOLPED")),
+        grupoCompra: cleanStr(get("GRUPO DE COMPRA")),
+        oc: cleanStr(get("NRO. OC")),
+        operadorOc: cleanStr(get("OPERADOR OC")),
+        fechaEntregaOc: parseExcelDate(get("FECHA ENTREGA OC")),
+        proveedor: cleanStr(get("PROVEEDOR")) || "Stock Depósito",
+        pendAdj: toNum(get("CANTIDAD PENDIENTE DE ADJUDICAR")),
+        pendRec: toNum(get("CANTIDAD TOTAL PENDIENTE RECEP.")),
+        cantRec: toNum(get("CANTIDAD TOTAL RECEPCIONADA")),
+        nroRec: cleanStr(get("NRO. RECEPCION")),
+        fechaRec: parseExcelDate(get("FECHA RECEPCION")),
+        fechaSello: parseExcelDate(get("FECHA SELLO")),
+        vl: cleanStr(get("NRO. VL")),
+        cantPick: toNum(get("CANTIDAD PICKING")),
+        fechaPick: parseExcelDate(get("FECHA PICKING")),
+        nroCarga: cleanStr(get("NRO DE CARGA")),
+        txtCarga: cleanStr(get("TXT CARGA")),
+        fechaCarga: parseExcelDate(get("FECHA DE CARGA")),
+        nroAlm: cleanStr(get("NRO. ALMACENAMIENTO")),
+        cantAlm: toNum(get("CANTIDAD ALMACENADA")),
+        fechaAlm: parseExcelDate(get("FECHA DE ALMACENAMIENTO SELLO")),
+        fechaCumpl: parseExcelDate(get("FECHA CUMPLIMIENTO FINAL UNIFICADA")),
+        _rawArr: rawArr,
+      };
+      const cls = classifyMacro(row);
+      row.macroSheet = cls.sheet;
+      row.macroSub = cls.sub;
+      row.cantPend = computePendingQty(row);
+      row.accion = computeAction(row);
+      row.docRef = row.oc ? `OC ${row.oc}` : row.solped ? `SOLPED ${row.solped}` : row.nroCarga ? `Carga ${row.nroCarga}` : "—";
+      row.fechaRecSello = formatRecSelloText(row.fechaRec, row.fechaSello, " / ");
+      return row;
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return "";
+      const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : String(iso);
+    }
+
+    function isoToUtcDate(iso) {
+      const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : null;
+    }
+
+    function formatRecSelloText(rec, sello, sep = "\n") {
+      const rFmt = fmtDate(rec);
+      const sFmt = fmtDate(sello);
+      if (rFmt && sFmt) {
+        return rFmt === sFmt ? rFmt : `Recep: ${rFmt}${sep}Sello: ${sFmt}`;
+      }
+      return rFmt || sFmt || "";
+    }
+
+    function formatRecSelloHtml(rec, sello) {
+      const rFmt = fmtDate(rec);
+      const sFmt = fmtDate(sello);
+      if (rFmt && sFmt) {
+        if (rFmt === sFmt) return escapeHtml(rFmt);
+        return `Recep: ${escapeHtml(rFmt)}<span class="desc-sub">Sello: ${escapeHtml(sFmt)}</span>`;
+      }
+      if (rFmt) return escapeHtml(rFmt);
+      if (sFmt) return escapeHtml(sFmt);
+      return "—";
+    }
+
+    function enrichRows(rows) {
+      return rows.map((r) => {
+        const dias = diffDays(r.fechaEsperada, state.cutoffDate);
+        const isClosed = CLOSED_DEFAULTS.has(r.estado.toUpperCase());
+        const isSinTrat = r.estado.toUpperCase().includes("SIN TRATAMIENTO");
+        const isOverdueOpen = !isClosed && dias !== null && dias < 0;
+        return { ...r, diasVsEsperada: dias, isClosed, isSinTrat, isOverdueOpen };
+      });
+    }
+
+    function getActiveDashboardRows() {
+      const enriched = enrichRows(state.rawRows);
+      if (MACRO_OPEN_SHEETS.includes(state.activeTab)) {
+        return enriched.filter((r) => r.macroSheet === state.activeTab);
+      }
+      if (state.scopeMode === "todos") return enriched;
+      return enriched.filter((r) => !r.isClosed);
+    }
+
+    function getFilteredSorted(scoped) {
+      const f = state.filters;
+      const q = f.search.toLowerCase();
+      let list = scoped.filter((r) => {
+        if (f.cat && r.macroSheet !== f.cat) return false;
+        if (f.estado && r.estado !== f.estado) return false;
+        if (f.prov && r.proveedor !== f.prov) return false;
+        if (q) {
+          const hay = [r.va, r.pos, r.codigo, r.descripcion, r.refCliente, r.solped, r.oc, r.proveedor, r.operadorVa, r.nroCarga, r.grupoCompra, r.macroSheet, r.accion]
+            .join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const cmpStr = (a, b) => (a || "").localeCompare(b || "", "es");
+      const cmpFecha = (a, b) =>
+        cmpStr(a.fechaEsperada || "9999-12-31", b.fechaEsperada || "9999-12-31") ||
+        prioRank(a.prioridad) - prioRank(b.prioridad) ||
+        cmpStr(a.va, b.va) ||
+        (Number(a.pos) || 0) - (Number(b.pos) || 0);
+
+      if (state.colSort) {
+        const c = state.colSort, d = state.sortDir;
+        list.sort((a, b) => {
+          if (c === "diasVsEsperada") return d * ((a.diasVsEsperada ?? 99999) - (b.diasVsEsperada ?? 99999));
+          if (c === "cantPend") return d * (a.cantPend - b.cantPend);
+          if (c === "va") return d * (cmpStr(a.va, b.va) || (Number(a.pos) || 0) - (Number(b.pos) || 0));
+          if (c === "fechaRecSello") return d * cmpStr(a.fechaRec || a.fechaSello || "9999-12-31", b.fechaRec || b.fechaSello || "9999-12-31");
+          return d * cmpStr(String(a[c] ?? ""), String(b[c] ?? ""));
+        });
+      } else {
+        list.sort((a, b) => {
+          if (state.sortMode === "categoria") return cmpStr(a.macroSheet, b.macroSheet) || cmpFecha(a, b);
+          if (state.sortMode === "proveedor") return cmpStr(a.proveedor, b.proveedor) || cmpFecha(a, b);
+          if (state.sortMode === "va_asc") return cmpStr(a.va, b.va) || (Number(a.pos) || 0) - (Number(b.pos) || 0);
+          if (state.sortMode === "cant_desc") return b.cantPend - a.cantPend || cmpFecha(a, b);
+          return cmpFecha(a, b);
+        });
+      }
+      return list;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function isOtrosCerrado(r) {
+      const st = r.estado.toUpperCase();
+      return CLOSED_DEFAULTS.has(st) && !CUMPLIDO_STATES.has(st);
+    }
+
+    function estadoPillClass(st) {
+      const u = String(st || "").toUpperCase();
+      if (u.includes("SIN TRATAMIENTO") || u === "ERROR") return "p-coral";
+      if (u === "CUMPLIDO PARCIAL") return "p-yellow";
+      if (u === "ADJUDICADO") return "p-blue";
+      if (u === "CANCELADO") return "p-gray";
+      if (PICKEADO_STATES.has(u) || CUMPLIDO_STATES.has(u)) return "p-sage";
+      return "p-gray";
+    }
+    function catPillClass(cat) {
+      if (cat === "SERVICIOS" || cat === "SERVICIOS EQUIPOS") return "p-blue";
+      if (cat === "SUBCONTRATOS" || cat === "PI") return "p-lav";
+      if (cat === "PICKEADO-DESPACHADO" || cat === "ALM-CUMPLIDO") return "p-sage";
+      if (cat === "MM" || cat === "COMPRA LOCAL") return "p-yellow";
+      if (cat === "PIM-OT" || cat === "EQM") return "p-coral";
+      return "p-gray";
+    }
+
+    /* Dibujo nítido en Canvas 2x */
+    function drawBarChart(enPlazo, vencidos) {
+      const canvas = document.getElementById("barChartCanvas");
+      const dpr = 2, W = 440, H = 175;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      canvas.style.width = W + "px"; canvas.style.height = H + "px";
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, W, H);
+
+      const left = 92, right = 24, top = 18, bottom = 28;
+      const chartW = W - left - right, chartH = H - top - bottom;
+      const maxVal = Math.max(5, Math.ceil(Math.max(enPlazo, vencidos) / 5) * 5);
+
+      ctx.font = "600 10.5px Segoe UI, Calibri, sans-serif";
+      ctx.textAlign = "center";
+      for (let i = 0; i <= 5; i++) {
+        const val = Math.round((maxVal / 5) * i);
+        const x = left + (chartW / 5) * i;
+        ctx.strokeStyle = i === 0 ? "#64748B" : "#E2E8F0";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top + chartH); ctx.stroke();
+        ctx.fillStyle = "#475569";
+        ctx.fillText(String(val), x, top + chartH + 16);
+      }
+
+      const bars = [
+        { label: ["Pendientes", "En Plazo"], val: enPlazo, color: PALETTE.greenChart },
+        { label: ["Pendientes", "Vencidos"], val: vencidos, color: PALETTE.yellowChart },
+      ];
+      const slotH = chartH / bars.length, barH = 38;
+      bars.forEach((b, idx) => {
+        const y = top + idx * slotH + (slotH - barH) / 2;
+        const bw = (b.val / maxVal) * chartW;
+        ctx.fillStyle = b.color;
+        ctx.fillRect(left + 0.5, y, Math.max(0, bw), barH);
+        ctx.fillStyle = "#334155";
+        ctx.font = "600 11px Segoe UI, Calibri, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(b.label[0], left - 10, y + barH / 2 - 2);
+        ctx.fillText(b.label[1], left - 10, y + barH / 2 + 12);
+        if (b.val > 0) {
+          ctx.fillStyle = "#1F2937";
+          ctx.font = "700 11.5px Segoe UI, Calibri, sans-serif";
+          ctx.textAlign = bw > 32 ? "right" : "left";
+          ctx.fillText(String(b.val), bw > 32 ? left + bw - 8 : left + bw + 6, y + barH / 2 + 4);
+        }
+      });
+    }
+
+    function renderSheetTabs() {
+      const counts = {};
+      MACRO_SHEETS.forEach((s) => { counts[s] = 0; });
+      state.rawRows.forEach((r) => { counts[r.macroSheet] = (counts[r.macroSheet] || 0) + 1; });
+      const totalPend = state.rawRows.filter((r) => !CLOSED_DEFAULTS.has(r.estado.toUpperCase())).length;
+      const totalOtros = state.rawRows.filter(isOtrosCerrado).length;
+
+      const tabs = [
+        { id: "pendientes", label: "Pendientes", cnt: totalPend },
+        { id: "proveedores", label: "Proveedores", cnt: null },
+        { sep: true },
+        ...MACRO_SHEETS.map((s) => ({ id: s, label: s, cnt: counts[s] || 0 })),
+        { sep: true },
+        { id: "otros_cerrados", label: "Cancelados / Otros cerr.", cnt: totalOtros },
+        { id: "Data", label: "Data", cnt: state.rawRows.length },
+      ];
+
+      const bar = document.getElementById("sheetTabsBar");
+      bar.innerHTML = tabs.map((t) => {
+        if (t.sep) return `<span class="tab-sep"></span>`;
+        const isActive = state.activeTab === t.id;
+        const isEmpty = t.cnt === 0;
+        const dot = TAB_DOT_COLORS[t.id] || "#94a3b8";
+        return `<button class="sheet-tab ${isActive ? "active" : ""} ${isEmpty ? "tab-empty" : ""}" data-tab="${escapeHtml(t.id)}">
+          <span class="tab-dot" style="background:${dot}"></span>${escapeHtml(t.label)}${t.cnt !== null ? `<span class="tab-cnt num">${t.cnt}</span>` : ""}
+        </button>`;
+      }).join("");
+
+      bar.querySelectorAll(".sheet-tab").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+    }
+
+    function render() {
+      const hasData = state.rawRows.length > 0;
+      document.getElementById("btnDownloadExcel").disabled = !hasData;
+      document.getElementById("btnDownloadCsv").disabled = !hasData;
+
+      const total = state.rawRows.length;
+      const cumplidos = state.rawRows.filter((r) => CUMPLIDO_STATES.has(r.estado.toUpperCase())).length;
+      const activos = state.rawRows.filter((r) => !CLOSED_DEFAULTS.has(r.estado.toUpperCase())).length;
+      const otrosCerr = total - cumplidos - activos;
+
+      const isMacroOpenTab = MACRO_OPEN_SHEETS.includes(state.activeTab);
+      const scoped = getActiveDashboardRows();
+      const filtered = getFilteredSorted(scoped);
+
+      document.getElementById("filePill").textContent = hasData ? `📄 ${state.sourceFile} (${total} ítems)` : "📄 Sin archivo cargado";
+      document.getElementById("bannerTitle").textContent = isMacroOpenTab ? state.activeTab : "PENDIENTE";
+      document.getElementById("bannerMeta").textContent = hasData
+        ? `Corte: ${fmtDate(state.cutoffDate)} · Mostrando ${filtered.length} ítems`
+        : `Corte: ${fmtDate(state.cutoffDate)} · Sin archivo cargado`;
+      document.getElementById("cutoffDate").value = state.cutoffDate;
+
+      document.getElementById("kpiTotal").textContent = fmtNum(total);
+      document.getElementById("kpiCerrados").textContent = fmtNum(cumplidos);
+      document.getElementById("kpiPendLabel").textContent = isMacroOpenTab ? `En ${state.activeTab}` : "Pendientes";
+      document.getElementById("kpiPendientes").textContent = fmtNum(isMacroOpenTab ? scoped.length : activos);
+      document.getElementById("kpiOtrosCerr").textContent = fmtNum(otrosCerr);
+
+      const vencidos = scoped.filter((r) => r.diasVsEsperada !== null && r.diasVsEsperada < 0).length;
+      const enPlazo = scoped.length - vencidos;
+      drawBarChart(enPlazo, vencidos);
+
+      document.getElementById("fCat").style.display = isMacroOpenTab ? "none" : "";
+      populateSelects(scoped);
+      renderMainTable(filtered);
+      renderProveedoresTab(enrichRows(state.rawRows).filter((r) => !r.isClosed));
+      renderDataTab();
+      renderSheetTabs();
+      document.getElementById("exportCount").textContent = activos;
+    }
+
+    function populateSelects(scoped) {
+      const fill = (id, vals, cur, prefix) => {
+        const sel = document.getElementById(id);
+        const uniq = [...new Set(vals)].sort((a, b) => a.localeCompare(b, "es"));
+        sel.innerHTML = `<option value="">${prefix}: Todos</option>` + uniq.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+        sel.value = uniq.includes(cur) ? cur : "";
+      };
+      fill("fCat", scoped.map((r) => r.macroSheet), state.filters.cat, "Hoja Macro");
+      fill("fEstado", scoped.map((r) => r.estado), state.filters.estado, "Estado");
+      fill("fProv", scoped.map((r) => r.proveedor), state.filters.prov, "Proveedor");
+      document.getElementById("fSort").value = state.sortMode;
+    }
+
+    function renderMainTable(rows) {
+      document.getElementById("tableCount").textContent = `${rows.length} ítems`;
+      document.querySelectorAll("#panel-pendientes thead th").forEach((th) => {
+        const ind = th.querySelector(".sort-ind");
+        ind.textContent = state.colSort === th.dataset.col ? (state.sortDir === 1 ? "▲" : "▼") : "";
+      });
+
+      const tbody = document.getElementById("tbodyPendientes");
+      const tfoot = document.getElementById("tfootPendientes");
+      if (!state.rawRows.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="empty-table-cta">
+          <div style="font-size:1rem;font-weight:700;color:#1f2937;margin-bottom:6px">📂 Cargá un archivo Excel para iniciar el seguimiento</div>
+          <div style="font-size:0.83rem;margin-bottom:14px">Exportá desde SAP con la transacción <code>ZUFARGLOG0909N</code> · Vista: <code>/COORDI</code>, o arrastrá el archivo <strong>.xlsx</strong> sobre esta ventana.</div>
+          <button class="btn btn-sage" type="button" onclick="document.getElementById('fileInput').click()">📂 Seleccionar archivo Excel ZSTATUS</button>
+        </td></tr>`;
+        tfoot.innerHTML = "";
+        return;
+      }
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:30px;color:#64748b">No hay registros en esta vista con los filtros seleccionados.</td></tr>`;
+        tfoot.innerHTML = "";
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, i) => {
+        const d = r.diasVsEsperada;
+        const dStr = d === null ? "—" : d < 0 ? `${d}d` : `+${d}d`;
+        const dCls = d === null ? "" : d < 0 ? "days-neg" : "days-ok";
+        const rowCls = r.isOverdueOpen ? "row-overdue" : "";
+        return `
+          <tr data-idx="${i}" class="${rowCls}">
+            <td class="mono" style="text-align:center;white-space:nowrap"><strong>${escapeHtml(r.va)}</strong>/${escapeHtml(r.pos)}<span class="desc-sub">${escapeHtml(r.docRef)}</span></td>
+            <td class="mono" style="text-align:center;white-space:nowrap">${escapeHtml(fmtDate(r.fechaEsperada) || "—")}</td>
+            <td style="max-width:165px"><span class="pill pill-wide p-gray" title="${escapeHtml(r.proveedor)}"><span class="pill-txt">${escapeHtml(r.proveedor)}</span><span class="pill-caret">▾</span></span></td>
+            <td style="max-width:255px"><span class="desc-main">${escapeHtml(r.descripcion)}</span><span class="desc-sub">Cód. ${escapeHtml(r.codigo)}${r.tipo ? " · " + escapeHtml(r.tipo) : ""}${r.grupoCompra ? " · " + escapeHtml(r.grupoCompra) : ""}</span></td>
+            <td class="num ${dCls}" style="text-align:center;white-space:nowrap">${dStr}</td>
+            <td style="text-align:center"><span class="pill ${estadoPillClass(r.estado)}">${escapeHtml(r.estado)} <span class="pill-caret">▾</span></span></td>
+            <td style="text-align:center"><span class="pill ${catPillClass(r.macroSheet)}">${escapeHtml(r.macroSheet)}</span></td>
+            <td class="num" style="text-align:right;font-weight:700">${fmtNum(r.cantPend)}</td>
+            <td class="mono" style="text-align:center;white-space:nowrap">${formatRecSelloHtml(r.fechaRec, r.fechaSello)}</td>
+            <td style="max-width:185px">${escapeHtml(r.accion)}</td>
+          </tr>`;
+      }).join("");
+
+      const totalCant = rows.reduce((s, r) => s + r.cantPend, 0);
+      tfoot.innerHTML = `
+        <tr>
+          <td style="text-align:center">TOTAL</td>
+          <td colspan="6">${rows.length} ítems</td>
+          <td class="num" style="text-align:right">${fmtNum(totalCant)}</td>
+          <td colspan="2"></td>
+        </tr>`;
+
+      tbody.querySelectorAll("tr").forEach((tr) => {
+        tr.addEventListener("click", () => openDrawer(rows[Number(tr.dataset.idx)]));
+      });
+    }
+
+    function renderProveedoresTab(scoped) {
+      const map = new Map();
+      scoped.forEach((r) => {
+        if (!map.has(r.proveedor)) map.set(r.proveedor, { prov: r.proveedor, tot: 0, urg: 0, cant: 0 });
+        const g = map.get(r.proveedor);
+        g.tot++;
+        if (r.diasVsEsperada !== null && r.diasVsEsperada < 0) g.urg++;
+        g.cant += r.cantPend;
+      });
+      const list = [...map.values()].sort((a, b) => b.urg - a.urg || b.tot - a.tot);
+      const tbody = document.getElementById("tbodyProveedores");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:28px;color:#64748b">Sin datos cargados. Cargá un archivo Excel ZSTATUS para ver el resumen por proveedor.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((g) => `
+        <tr data-prov="${escapeHtml(g.prov)}">
+          <td><span class="pill p-gray">${escapeHtml(g.prov)}</span></td>
+          <td class="num" style="text-align:right;font-weight:700">${g.tot}</td>
+          <td class="num" style="text-align:right">${g.urg ? `<span class="pill p-coral">${g.urg}</span>` : "0"}</td>
+          <td class="num" style="text-align:right">${g.tot - g.urg}</td>
+          <td class="num" style="text-align:right;font-weight:700">${fmtNum(g.cant)}</td>
+        </tr>`).join("");
+      tbody.querySelectorAll("tr").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          state.filters.prov = tr.dataset.prov;
+          switchTab("pendientes");
+        });
+      });
+    }
+
+    function renderDataTab() {
+      const isAlm = state.activeTab === "ALM-CUMPLIDO";
+      const isOtros = state.activeTab === "otros_cerrados";
+      const base = isAlm
+        ? state.rawRows.filter((r) => r.macroSheet === "ALM-CUMPLIDO")
+        : isOtros
+          ? state.rawRows.filter(isOtrosCerrado)
+          : state.rawRows;
+      const q = state.dataSearch.toLowerCase();
+      const filtered = q
+        ? base.filter((r) => [r.va, r.codigo, r.descripcion, r.estado, r.grupoCompra, r.macroSheet, r.proveedor, r.oc, r.solped].join(" ").toLowerCase().includes(q))
+        : base;
+
+      document.getElementById("dataTabTitle").textContent = isAlm
+        ? "ALM-CUMPLIDO (CERRADOS / ALMACENADOS)"
+        : isOtros
+          ? "CANCELADOS / OTROS CERRADOS"
+          : "DATA (BASE COMPLETA ORDENADA)";
+      document.getElementById("dataOrigMeta").textContent = `${filtered.length} de ${base.length} registros`;
+
+      const slice = filtered.slice(0, 350);
+      const tbody = document.getElementById("tbodyData");
+      if (!slice.length) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:28px;color:#64748b">No hay registros en esta vista.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = slice.map((r, i) => `
+        <tr data-didx="${i}">
+          <td class="mono" style="text-align:center;white-space:nowrap">${escapeHtml(fmtDate(r.fechaEmision) || "—")}</td>
+          <td class="mono" style="text-align:center;white-space:nowrap">${escapeHtml(fmtDate(r.fechaEsperada) || "—")}</td>
+          <td class="mono" style="text-align:center;white-space:nowrap">${escapeHtml(r.va)}/${escapeHtml(r.pos)}</td>
+          <td style="text-align:center"><span class="pill ${catPillClass(r.macroSheet)}">${escapeHtml(r.macroSheet)}</span></td>
+          <td style="text-align:center"><span class="pill ${estadoPillClass(r.estado)}">${escapeHtml(r.estado)}</span></td>
+          <td class="mono" style="text-align:center">${escapeHtml(r.grupoCompra || "—")}</td>
+          <td>${escapeHtml(r.tipo)}</td>
+          <td>${escapeHtml(r.descripcion)}</td>
+          <td class="num" style="text-align:right">${fmtNum(r.cantSol)}</td>
+          <td class="mono" style="text-align:center">${escapeHtml(r.oc || "—")}</td>
+          <td>${escapeHtml(r.proveedor)}</td>
+        </tr>`).join("") + (filtered.length > 350 ? `<tr><td colspan="11" style="text-align:center;color:#64748b">Mostrando primeros 350 de ${filtered.length} registros (usá el buscador para filtrar)</td></tr>` : "");
+
+      tbody.querySelectorAll("tr[data-didx]").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const item = slice[Number(tr.dataset.didx)];
+          const dias = diffDays(item.fechaEsperada, state.cutoffDate);
+          openDrawer({ ...item, diasVsEsperada: dias });
+        });
+      });
+    }
+
+    function openDrawer(r) {
+      document.getElementById("dSubtitle").textContent = `VA ${r.va} (Pos ${r.pos}) · ${r.clase} · ${r.tipo}`;
+      document.getElementById("dTitle").textContent = r.descripcion;
+      const steps = [
+        { label: "1. Necesidad (VA01/VA21)", done: !!r.fechaEmision, meta: `Emisión: ${fmtDate(r.fechaEmision) || "—"} · Esperada: ${fmtDate(r.fechaEsperada) || "—"} · Operador: ${r.operadorVa || "—"}` },
+        { label: "2. SOLPED", done: !!r.solped, skip: r.clase === "ZPAS" && !r.solped, meta: r.solped ? `SOLPED ${r.solped} · Emitida: ${fmtDate(r.fechaSolped) || "—"} · Aprobada: ${fmtDate(r.fechaAprobSolped) || "—"} · Grupo: ${r.grupoCompra || "—"}` : "Sin SOLPED" },
+        { label: "3. Orden de Compra (OC)", done: !!r.oc, skip: r.clase === "ZPAS" && !r.oc, meta: r.oc ? `OC ${r.oc} · Proveedor: ${r.proveedor} · Entrega OC: ${fmtDate(r.fechaEntregaOc) || "—"}` : "Sin OC emitida" },
+        { label: "4. Recepción", done: !!r.nroRec, skip: r.clase === "ZPAS" && !r.nroRec, meta: r.nroRec ? `Recep. ${r.nroRec} (${formatRecSelloText(r.fechaRec, r.fechaSello, " · ") || "—"}) · Recibido: ${fmtNum(r.cantRec)} · Pend: ${fmtNum(r.pendRec)}` : "Pendiente de recepción" },
+        { label: "5. Picking / VL y Carga", done: !!r.vl || !!r.nroCarga, skip: r.clase === "ZPAN" && !r.vl, meta: r.vl ? `VL ${r.vl} (${fmtDate(r.fechaPick) || "—"}) · Carga: ${r.nroCarga || "—"} ${r.txtCarga || ""}` : "Sin picking" },
+        { label: "6. Almacenamiento / Cierre", done: !!r.fechaCumpl && CLOSED_DEFAULTS.has(r.estado.toUpperCase()), meta: r.nroAlm ? `Alm. ${r.nroAlm} (${fmtDate(r.fechaAlm) || "—"}) · Cant: ${fmtNum(r.cantAlm)}` : "Pendiente de cierre final" },
+      ].filter((s) => !s.skip);
+
+      document.getElementById("drawerBody").innerHTML = `
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="pill ${catPillClass(r.macroSheet)}">Hoja: ${escapeHtml(r.macroSheet)}</span>
+          <span class="pill ${estadoPillClass(r.estado)}">${escapeHtml(r.estado)}</span>
+          <span class="pill p-gray">Prioridad ${escapeHtml(r.prioridad)}</span>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:9px 11px;border-radius:6px;font-size:0.83rem">
+          <strong>Acción / Siguiente paso:</strong> ${escapeHtml(r.accion)}
+        </div>
+        <div class="detail-grid">
+          <div class="detail-box"><div class="k">Código Ítem</div><div class="v mono">${escapeHtml(r.codigo)}</div></div>
+          <div class="detail-box"><div class="k">Grupo de Compra</div><div class="v mono">${escapeHtml(r.grupoCompra || "—")}</div></div>
+          <div class="detail-box"><div class="k">Proveedor / Origen</div><div class="v">${escapeHtml(r.proveedor)}</div></div>
+          <div class="detail-box"><div class="k">Cant. Sol. / Pend.</div><div class="v num">${fmtNum(r.cantSol)} / <span style="color:var(--coral-fg)">${fmtNum(r.cantPend)}</span></div></div>
+        </div>
+        <div class="timeline">
+          ${steps.map((s) => `<div class="tl-step ${s.done ? "done" : "pending"}"><div class="tl-title">${s.label}</div><div class="tl-meta">${escapeHtml(s.meta)}</div></div>`).join("")}
+        </div>`;
+      document.getElementById("drawerBackdrop").classList.add("open");
+    }
+
+    /* EXPORTAR EXCEL COMPLETO: TABLERO PASTEL + 11 HOJAS EXACTAS DE LA MACRO + DATA */
+    async function exportStyledExcel() {
+      if (!state.rawRows.length) { showToast("No hay datos para exportar."); return; }
+      if (typeof ExcelJS === "undefined") { showToast("No se encontró exceljs.min.js."); return; }
+
+      const allEnriched = enrichRows(state.rawRows);
+      const pendRows = allEnriched
+        .filter((r) => !r.isClosed)
+        .sort((a, b) =>
+          (a.fechaEsperada || "9999-12-31").localeCompare(b.fechaEsperada || "9999-12-31") ||
+          prioRank(a.prioridad) - prioRank(b.prioridad)
+        );
+
+      // Asegurar que el canvas muestre el resumen global de Pendientes antes de capturar PNG
+      const gVenc = pendRows.filter((r) => r.diasVsEsperada !== null && r.diasVsEsperada < 0).length;
+      drawBarChart(pendRows.length - gVenc, gVenc);
+      const barBase64 = document.getElementById("barChartCanvas").toDataURL("image/png");
+      // Restaurar gráfico de la vista actual si estábamos en otra hoja
+      if (MACRO_OPEN_SHEETS.includes(state.activeTab)) render();
+
+      const wb = new ExcelJS.Workbook();
+      wb.creator = "Tablero ZSTATUS";
+      wb.created = new Date();
+
+      const borderBox = {
+        top: { style: "thin", color: { argb: "FF" + PALETTE.borderDark } },
+        left: { style: "thin", color: { argb: "FF" + PALETTE.borderDark } },
+        bottom: { style: "thin", color: { argb: "FF" + PALETTE.borderDark } },
+        right: { style: "thin", color: { argb: "FF" + PALETTE.borderDark } },
+      };
+      const borderSoft = {
+        top: { style: "thin", color: { argb: "FF" + PALETTE.borderSoft } },
+        left: { style: "thin", color: { argb: "FF" + PALETTE.borderSoft } },
+        bottom: { style: "thin", color: { argb: "FF" + PALETTE.borderSoft } },
+        right: { style: "thin", color: { argb: "FF" + PALETTE.borderSoft } },
+      };
+      const solid = (hex) => ({ type: "pattern", pattern: "solid", fgColor: { argb: "FF" + hex } });
+
+      const totalData = allEnriched.length;
+      const cumplidos = allEnriched.filter((r) => CUMPLIDO_STATES.has(r.estado.toUpperCase())).length;
+      const otrosCerr = totalData - cumplidos - pendRows.length;
+
+      // ===== HOJA 1: PENDIENTES =====
+      const ws = wb.addWorksheet("Pendientes", { views: [{ showGridLines: false, state: "frozen", xSplit: 1, ySplit: 14 }] });
+      ws.columns = [
+        { width: 3 }, { width: 16 }, { width: 17 }, { width: 13 }, { width: 26 },
+        { width: 38 }, { width: 10 }, { width: 18 }, { width: 22 },
+        { width: 12 }, { width: 20 }, { width: 34 },
+      ];
+
+      ws.mergeCells("B2:L2");
+      ws.getRow(2).height = 24;
+      const b2 = ws.getCell("B2");
+      b2.value = "PENDIENTE";
+      b2.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FF" + PALETTE.textDark } };
+      b2.alignment = { horizontal: "left", vertical: "center", indent: 1 };
+      for (let c = 2; c <= 12; c++) {
+        ws.getCell(2, c).fill = solid(PALETTE.sageHdr);
+        ws.getCell(2, c).border = borderBox;
+      }
+
+      [
+        [6, "Fecha de Corte", isoToUtcDate(state.cutoffDate) || fmtDate(state.cutoffDate), null, "center", true, "dd/mm/yyyy"],
+        [8, "Ítems Totales (ZSTATUS)", totalData, null, "right", false, "#,##0"],
+        [9, "Cumplidos (Cump/Alm/Cons)", cumplidos, PALETTE.sageLight, "right", false, "#,##0"],
+        [10, "Pendientes", pendRows.length, PALETTE.yellowBg, "right", false, "#,##0"],
+        [11, "Cancelados / Otros cerr.", otrosCerr, PALETTE.grayPill, "right", false, "#,##0"],
+      ].forEach(([rIdx, lbl, val, bg, align, bold, numFmt]) => {
+        ws.mergeCells(`B${rIdx}:D${rIdx}`);
+        ws.getCell(`B${rIdx}`).value = lbl;
+        ws.getCell(`B${rIdx}`).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF" + PALETTE.textDark } };
+        const vc = ws.getCell(`E${rIdx}`);
+        vc.value = val;
+        vc.font = { name: "Calibri", size: 10, bold, color: { argb: "FF" + PALETTE.textDark } };
+        vc.alignment = { horizontal: align, vertical: "center" };
+        vc.border = borderBox;
+        if (bg) vc.fill = solid(bg);
+        if (numFmt) vc.numFmt = numFmt;
+      });
+
+      const startRow = 14;
+      const endRow = startRow + Math.max(1, pendRows.length);
+
+      const barImgId = wb.addImage({ base64: barBase64, extension: "png" });
+      ws.addImage(barImgId, { tl: { col: 5.3, row: 4.0 }, ext: { width: 410, height: 150 } });
+
+      const tblHeaders = ["VA / Pos", "Doc. Ref", "F. Esperada", "Proveedor / Origen", "Descripción del Ítem", "Días", "Estado", "Categoría", "Cant. Pend.", "F. Recep. / Sello", "Acción / Notas"];
+      ws.getRow(startRow).height = 24;
+      tblHeaders.forEach((h, i) => {
+        const c = ws.getCell(startRow, i + 2);
+        c.value = h;
+        c.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF" + PALETTE.textDark } };
+        c.fill = solid(PALETTE.sageHdr);
+        c.alignment = { horizontal: "center", vertical: "center" };
+        c.border = borderBox;
+      });
+
+      const estMap = {
+        "SIN TRATAMIENTO": [PALETTE.coralBg, PALETTE.coralFg],
+        "CUMPLIDO PARCIAL": [PALETTE.yellowBg, PALETTE.yellowFg],
+        "ADJUDICADO": [PALETTE.blueBg, PALETTE.blueFg],
+        "EMBALADO": [PALETTE.sageLight, PALETTE.greenFg],
+        "DESPACHADO": [PALETTE.sageLight, PALETTE.greenFg],
+        "PICKEADO": [PALETTE.sageLight, PALETTE.greenFg],
+      };
+      const catMap = {
+        "SERVICIOS": [PALETTE.blueBg, PALETTE.blueFg],
+        "SERVICIOS EQUIPOS": [PALETTE.blueBg, PALETTE.blueFg],
+        "SUBCONTRATOS": [PALETTE.lavBg, PALETTE.lavFg],
+        "PI": [PALETTE.lavBg, PALETTE.lavFg],
+        "PICKEADO-DESPACHADO": [PALETTE.sageLight, PALETTE.greenFg],
+        "MM": [PALETTE.yellowBg, PALETTE.yellowFg],
+        "COMPRA LOCAL": [PALETTE.yellowBg, PALETTE.yellowFg],
+        "PIM-OT": [PALETTE.coralBg, PALETTE.coralFg],
+        "EQM": [PALETTE.coralBg, PALETTE.coralFg],
+        "MATERIALES": [PALETTE.grayPill, PALETTE.grayFg],
+      };
+
+      pendRows.forEach((r, idx) => {
+        const rNum = startRow + 1 + idx;
+        const recSelloVal = formatRecSelloText(r.fechaRec, r.fechaSello, "\n") || "—";
+        ws.getRow(rNum).height = recSelloVal.includes("\n") ? 28 : 21;
+        const vals = [
+          `${r.va} / ${r.pos}`, r.docRef, isoToUtcDate(r.fechaEsperada) || "—", r.proveedor, r.descripcion,
+          r.diasVsEsperada ?? "", r.estado, r.macroSheet, r.cantPend, recSelloVal, r.accion,
+        ];
+        vals.forEach((v, i) => {
+          const c = ws.getCell(rNum, i + 2);
+          c.value = v;
+          c.font = { name: "Calibri", size: 9.5, color: { argb: "FF" + PALETTE.textDark } };
+          c.border = borderSoft;
+          if (i === 0 || i === 1) c.alignment = { horizontal: "center", vertical: "center" };
+          else if (i === 2) { c.alignment = { horizontal: "center", vertical: "center" }; if (v instanceof Date) c.numFmt = "dd/mm/yyyy"; }
+          else if (i === 3) { c.fill = solid(PALETTE.grayPill); c.alignment = { horizontal: "left", vertical: "center" }; }
+          else if (i === 5) {
+            c.alignment = { horizontal: "center", vertical: "center" }; c.numFmt = "+0;-0;0";
+            if (typeof v === "number" && v < 0) c.font = { name: "Calibri", size: 9.5, bold: true, color: { argb: "FFDC2626" } };
+            else c.font = { name: "Calibri", size: 9.5, bold: false, color: { argb: "FF" + PALETTE.textDark } };
+          } else if (i === 6) {
+            const [bg, fg] = estMap[String(v).toUpperCase()] || [PALETTE.grayPill, PALETTE.grayFg];
+            c.fill = solid(bg); c.font = { name: "Calibri", size: 9.5, bold: true, color: { argb: "FF" + fg } };
+            c.alignment = { horizontal: "center", vertical: "center" };
+          } else if (i === 7) {
+            const [bg, fg] = catMap[v] || [PALETTE.grayPill, PALETTE.grayFg];
+            c.fill = solid(bg); c.font = { name: "Calibri", size: 9.5, bold: true, color: { argb: "FF" + fg } };
+            c.alignment = { horizontal: "center", vertical: "center" };
+          } else if (i === 8) {
+            c.alignment = { horizontal: "right", vertical: "center" };
+            c.font = { name: "Calibri", size: 9.5, bold: true, color: { argb: "FF" + PALETTE.textDark } };
+            c.numFmt = "#,##0.##";
+          } else if (i === 9) {
+            c.alignment = { horizontal: "center", vertical: "center", wrapText: true };
+          } else {
+            c.alignment = { horizontal: "left", vertical: "center" };
+          }
+        });
+      });
+
+      const totRow = endRow + 1;
+      ws.getRow(totRow).height = 23;
+      const totalCant = pendRows.reduce((s, r) => s + r.cantPend, 0);
+      for (let ci = 2; ci <= 12; ci++) {
+        const c = ws.getCell(totRow, ci);
+        c.fill = solid(PALETTE.sageTotal); c.border = borderBox;
+        c.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF" + PALETTE.textDark } };
+      }
+      ws.getCell(totRow, 2).value = "TOTAL";
+      ws.getCell(totRow, 2).alignment = { horizontal: "center", vertical: "center" };
+      ws.getCell(totRow, 3).value = `${pendRows.length} ítems pendientes`;
+      const sumCell = ws.getCell(totRow, 10);
+      sumCell.value = { formula: `SUM(J${startRow + 1}:J${endRow})`, result: totalCant };
+      sumCell.alignment = { horizontal: "right", vertical: "center" };
+      sumCell.numFmt = "#,##0.##";
+      ws.autoFilter = `B${startRow}:L${endRow}`;
+
+      // ===== HOJAS 2..12 (MACRO) + HOJA 13 (DATA) =====
+      const buckets = {};
+      allEnriched.forEach((r) => {
+        if (!buckets[r.macroSub]) buckets[r.macroSub] = [];
+        buckets[r.macroSub].push(r);
+      });
+
+      const addMacroSheet = (name, groups, salto = 0, repetir = false) => {
+        const mws = wb.addWorksheet(name, { views: [{ state: "frozen", ySplit: 1 }] });
+        const nc = state.rawHeaders.length;
+        const keyWidths = { 1: 18, 2: 14, 3: 15, 4: 11, 5: 12, 6: 24, 12: 14, 13: 13, 14: 38, 15: 13, 16: 20, 17: 20, 20: 13, 21: 13, 27: 13, 35: 28 };
+        mws.columns = state.rawHeaders.map((_, idx) => ({ width: keyWidths[idx + 1] || 14 }));
+
+        const writeHdr = (rIdx) => {
+          mws.getRow(rIdx).height = 38;
+          state.rawHeaders.forEach((h, i) => {
+            const c = mws.getCell(rIdx, i + 1);
+            c.value = h;
+            c.font = { name: "Calibri", size: 9.5, bold: true, color: { argb: "FF" + PALETTE.textDark } };
+            c.fill = solid(PALETTE.sageHdr);
+            c.border = borderBox;
+            c.alignment = { horizontal: "center", vertical: "center", wrapText: true };
+          });
+        };
+        writeHdr(1);
+
+        let cur = 2, wroteAny = false;
+        groups.forEach((grp) => {
+          if (!grp || !grp.length) return;
+          if (wroteAny) {
+            cur += salto;
+            if (repetir) { writeHdr(cur); cur++; }
+          }
+          grp.forEach((rec) => {
+            mws.getRow(cur).height = 19;
+            const rowFont = {
+              name: "Calibri", size: 9.5,
+              bold: rec.isOverdueOpen,
+              color: { argb: "FF" + (rec.isSinTrat ? PALETTE.coralFg : PALETTE.textDark) },
+            };
+            const arr = rec._rawArr || [];
+            for (let ci = 1; ci <= nc; ci++) {
+              const cell = mws.getCell(cur, ci);
+              const val = arr[ci - 1] ?? "";
+              const colLet = colIndexToLetter(ci);
+              if (MACRO_DATE_COL_LETTERS.has(colLet) && typeof val === "string" && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+                const [y, m, d] = val.split("-").map(Number);
+                cell.value = new Date(Date.UTC(y, m - 1, d));
+                cell.numFmt = "dd/mm/yyyy";
+                cell.alignment = { horizontal: "center", vertical: "center" };
+              } else {
+                cell.value = val === "" ? null : val;
+              }
+              cell.font = rowFont;
+              cell.border = borderSoft;
+              if (ci === 17) {
+                const stUp = rec.estado.toUpperCase();
+                if (estMap[stUp]) {
+                  cell.fill = solid(estMap[stUp][0]);
+                  cell.alignment = { horizontal: "center", vertical: "center" };
+                } else if (stUp === "ERROR") {
+                  cell.fill = solid(PALETTE.coralBg);
+                  cell.alignment = { horizontal: "center", vertical: "center" };
+                } else if (CUMPLIDO_STATES.has(stUp)) {
+                  cell.fill = solid(PALETTE.sageLight);
+                  cell.alignment = { horizontal: "center", vertical: "center" };
+                } else if (CLOSED_DEFAULTS.has(stUp)) {
+                  cell.fill = solid(PALETTE.grayPill);
+                  cell.alignment = { horizontal: "center", vertical: "center" };
+                }
+              }
+            }
+            cur++;
+          });
+          wroteAny = true;
+        });
+        if (cur > 2) mws.autoFilter = `A1:${colIndexToLetter(nc)}${cur - 1}`;
+      };
+
+      const macroPlan = {
+        "MM": [[buckets.mm], 0, false],
+        "COMPRA LOCAL": [[buckets.cl], 0, false],
+        "MATERIALES": [[buckets.mat], 0, false],
+        "PI": [[buckets.pi], 0, false],
+        "SERVICIOS EQUIPOS": [[buckets.seq], 0, false],
+        "PIM-OT": [[buckets.pim], 0, false],
+        "EQM": [[buckets.eq1, buckets.eq2, buckets.eq3], 5, true],
+        "SERVICIOS": [[buckets.ser1, buckets.ser2], 3, false],
+        "SUBCONTRATOS": [[buckets.subc], 0, false],
+        "PICKEADO-DESPACHADO": [[buckets.pic], 0, false],
+        "ALM-CUMPLIDO": [[buckets.alm], 0, false],
+      };
+      MACRO_SHEETS.forEach((sh) => {
+        const [grps, salto, rep] = macroPlan[sh];
+        addMacroSheet(sh, grps, salto, rep);
+      });
+      const otrosRows = allEnriched.filter(isOtrosCerrado);
+      addMacroSheet("CANCELADOS-OTROS", [otrosRows], 0, false);
+      addMacroSheet("Data", [allEnriched], 0, false);
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      const base = state.sourceFile.replace(/\.[^.]+$/, "").replace(/\s+/g, "_");
+      const outName = `Pendientes_${base}_${state.cutoffDate}.xlsx`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = outName;
+      a.click();
+      showToast(`Excel descargado (14 hojas + gráfico): ${outName}`);
+    }
+
+    function exportCsv() {
+      let rows;
+      if (state.activeTab === "otros_cerrados") {
+        const q = state.dataSearch.toLowerCase();
+        rows = enrichRows(state.rawRows).filter(isOtrosCerrado);
+        if (q) rows = rows.filter((r) => [r.va, r.codigo, r.descripcion, r.estado, r.grupoCompra, r.macroSheet, r.proveedor, r.oc, r.solped].join(" ").toLowerCase().includes(q));
+      } else {
+        rows = getFilteredSorted(getActiveDashboardRows());
+      }
+      if (!rows.length) { showToast("No hay ítems para exportar."); return; }
+      const cols = [
+        ["VA / Pos", (r) => `${r.va}/${r.pos}`], ["Doc. Ref", (r) => r.docRef],
+        ["F. Esperada", (r) => fmtDate(r.fechaEsperada)], ["Proveedor / Origen", (r) => r.proveedor],
+        ["Descripción", (r) => r.descripcion],
+        ["Días", (r) => r.diasVsEsperada ?? ""], ["Estado", (r) => r.estado],
+        ["Categoría", (r) => r.macroSheet], ["Cant. Pend.", (r) => r.cantPend],
+        ["F. Recep. / Sello", (r) => formatRecSelloText(r.fechaRec, r.fechaSello, " / ")],
+        ["Acción / Notas", (r) => r.accion],
+      ];
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csv = "\uFEFF" + [cols.map((c) => esc(c[0])).join(";"), ...rows.map((r) => cols.map((c) => esc(c[1](r))).join(";"))].join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `Pendientes_${state.activeTab}_${state.cutoffDate}.csv`;
+      a.click();
+      showToast(`CSV descargado (${rows.length} ítems)`);
+    }
+
+    function handleExcelUpload(file) {
+      if (!file) return;
+      if (typeof XLSX === "undefined") { showToast("No se encontró xlsx.full.min.js."); return; }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array", cellDates: false });
+          const sheetName = wb.SheetNames.includes("Data") ? "Data" : wb.SheetNames[0];
+          const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "", raw: true });
+          if (!aoa || aoa.length < 2) { showToast("El archivo Excel no contiene filas de datos."); return; }
+
+          const origHeaders = aoa[0].map(cleanStr);
+          const cab4 = origHeaders.slice(0, 4).map(normHdr);
+          const hasEstado = origHeaders.some((h) => normHdr(h) === "ESTADO ITEM");
+          if (!hasEstado) { showToast("El archivo no tiene la columna 'ESTADO ITEM' de ZSTATUS."); return; }
+
+          // Detectar Estructura A (con NRO DE ORDEN) vs Estructura B (sin NRO DE ORDEN), igual que DetectarEstructuraSAP
+          const needsInsertOrden = cab4[1] === "NRO. VA01/VA21" && cab4[2] === "POS VA01/VA21";
+          const alreadyNormalized = cab4[0] === "OBSERVACIONES" && cab4[1] === "NRO DE ORDEN";
+
+          const normHeaders = alreadyNormalized
+            ? origHeaders
+            : needsInsertOrden
+              ? ["Observaciones", "NRO DE ORDEN", ...origHeaders.slice(1)]
+              : ["Observaciones", ...origHeaders.slice(1)];
+
+          const clienteVal = cleanStr(aoa[1]?.[0]);
+          const dateColIdxs = new Set();
+          normHeaders.forEach((_, idx) => {
+            if (MACRO_DATE_COL_LETTERS.has(colIndexToLetter(idx + 1))) dateColIdxs.add(idx);
+          });
+
+          const rawRows = [];
+          for (let i = 1; i < aoa.length; i++) {
+            const r = aoa[i] || [];
+            if (!r.some((v) => v !== null && v !== undefined && String(v).trim() !== "")) continue;
+            const normRow = alreadyNormalized
+              ? r.slice()
+              : needsInsertOrden
+                ? ["", "", ...r.slice(1)]
+                : ["", ...r.slice(1)];
+            while (normRow.length < normHeaders.length) normRow.push("");
+            dateColIdxs.forEach((ci) => {
+              const iso = parseExcelDate(normRow[ci]);
+              if (iso) normRow[ci] = iso;
+            });
+            rawRows.push(normRow);
+          }
+
+          loadMatrixDataset(normHeaders, rawRows, file.name, clienteVal);
+          showToast(`Cargado ${file.name} (${rawRows.length} ítems clasificados en 11 hojas)`);
+        } catch (err) {
+          console.error(err);
+          showToast("Error al leer el archivo Excel.");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function loadMatrixDataset(headers, matrixRows, fileName, cliente) {
+      state.sourceFile = fileName;
+      state.cliente = cliente || "";
+      state.rawHeaders = headers;
+      const records = matrixRows
+        .map((arr) => buildNormalizedRecord(headers, arr, cliente))
+        .filter((r) => r.va || r.descripcion);
+      // Ordenar Data por FECHA ENTREGA ESPERADA ascendente (igual que la macro VBA)
+      records.sort((a, b) => (a.fechaEsperada || "9999-12-31").localeCompare(b.fechaEsperada || "9999-12-31"));
+      state.rawRows = records;
+      state.activeTab = "pendientes";
+      clearFilters(false);
+      render();
+    }
+
+    function clearFilters(shouldRender = true) {
+      state.filters = { search: "", cat: "", estado: "", prov: "" };
+      state.colSort = null;
+      state.sortMode = "fecha_asc";
+      document.getElementById("fSearch").value = "";
+      if (shouldRender) render();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const panelId = tab === "proveedores" ? "panel-proveedores"
+        : (tab === "Data" || tab === "ALM-CUMPLIDO" || tab === "otros_cerrados") ? "panel-data"
+        : "panel-pendientes";
+      document.querySelectorAll(".view-panel").forEach((p) => p.classList.toggle("active", p.id === panelId));
+      if (panelId === "panel-pendientes") {
+        state.filters.cat = "";
+      } else if (panelId === "panel-data") {
+        state.dataSearch = "";
+        document.getElementById("fDataSearch").value = "";
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3400);
+    }
+
+    // Eventos UI
+    document.getElementById("cutoffDate").addEventListener("change", (e) => { if (e.target.value) { state.cutoffDate = e.target.value; render(); } });
+    document.getElementById("btnUpload").addEventListener("click", () => document.getElementById("fileInput").click());
+    document.getElementById("fileInput").addEventListener("change", (e) => {
+      handleExcelUpload(e.target.files[0]);
+      e.target.value = "";
+    });
+    document.getElementById("btnDownloadExcel").addEventListener("click", exportStyledExcel);
+    document.getElementById("btnDownloadCsv").addEventListener("click", exportCsv);
+    document.getElementById("btnClear").addEventListener("click", () => clearFilters(true));
+    document.getElementById("kpiOtrosCerr").addEventListener("click", () => switchTab("otros_cerrados"));
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.scopeMode = btn.dataset.scope;
+        if (state.activeTab !== "pendientes") switchTab("pendientes");
+        else clearFilters(true);
+      });
+    });
+
+    document.getElementById("fSearch").addEventListener("input", (e) => { state.filters.search = e.target.value; render(); });
+    document.getElementById("fCat").addEventListener("change", (e) => { state.filters.cat = e.target.value; render(); });
+    document.getElementById("fEstado").addEventListener("change", (e) => { state.filters.estado = e.target.value; render(); });
+    document.getElementById("fProv").addEventListener("change", (e) => { state.filters.prov = e.target.value; render(); });
+    document.getElementById("fSort").addEventListener("change", (e) => { state.sortMode = e.target.value; state.colSort = null; render(); });
+    document.getElementById("fDataSearch").addEventListener("input", (e) => { state.dataSearch = e.target.value; renderDataTab(); });
+
+    document.querySelectorAll("#panel-pendientes thead th").forEach((th) => {
+      th.addEventListener("click", () => {
+        const c = th.dataset.col;
+        if (state.colSort === c) state.sortDir *= -1;
+        else { state.colSort = c; state.sortDir = 1; }
+        render();
+      });
+    });
+
+    document.getElementById("drawerClose").addEventListener("click", () => document.getElementById("drawerBackdrop").classList.remove("open"));
+    document.getElementById("drawerBackdrop").addEventListener("click", (e) => { if (e.target.id === "drawerBackdrop") e.target.classList.remove("open"); });
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape") document.getElementById("drawerBackdrop").classList.remove("open"); });
+
+    // Drag & Drop
+    let dragN = 0;
+    window.addEventListener("dragenter", (e) => { e.preventDefault(); dragN++; document.getElementById("dropOverlay").classList.add("show"); });
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("dragleave", () => { dragN--; if (dragN <= 0) { dragN = 0; document.getElementById("dropOverlay").classList.remove("show"); } });
+    window.addEventListener("drop", (e) => {
+      e.preventDefault(); dragN = 0; document.getElementById("dropOverlay").classList.remove("show");
+      if (e.dataTransfer.files?.length) handleExcelUpload(e.dataTransfer.files[0]);
+    });
+
+    // Init (sin datos precargados — espera carga manual de archivo)
+    render();
+  </script>
+</body>
+</html>

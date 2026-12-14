@@ -1248,7 +1248,7 @@
   /* ============================
      DESCARGA NO ENTREGADOS ARRIBA
   ============================ */
-  function downloadNoEntregadosArriba() {
+  async function downloadNoEntregadosArriba() {
     const rows = getFilteredRows(false);
     const noRows = rows.filter(r => toNumber(r["NO ENTREGADOS FINAL"]) > 0);
 
@@ -1274,6 +1274,11 @@
       }
     }
 
+    if (typeof window.saveAsExcel === "function") {
+      await window.saveAsExcel(`NO_ENTREGADOS_MINA_ARRIBA_${Date.now()}.xlsx`, "No Entregados", cols, noRows, cols);
+      return;
+    }
+
     const escapeCSV = (v) => {
       const s = (v ?? "").toString();
       if (/[;"\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
@@ -1295,7 +1300,7 @@
     URL.revokeObjectURL(url);
   }
 
-  function downloadCumplidosFTArriba() {
+  async function downloadCumplidosFTArriba() {
     const rows = getFilteredRows(false);
     const ftRows = rows.filter(r => toNumber(r["ENTREGADOS FT FINAL"]) > 0);
 
@@ -1318,6 +1323,11 @@
       } else {
         cols.unshift("LOTE");
       }
+    }
+
+    if (typeof window.saveAsExcel === "function") {
+      await window.saveAsExcel(`CUMPLIDOS_FT_MINA_ARRIBA_${Date.now()}.xlsx`, "Cumplidos FT", cols, ftRows, cols);
+      return;
     }
 
     const escapeCSV = (v) => {

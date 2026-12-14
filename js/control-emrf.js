@@ -570,19 +570,19 @@
           Proveedor: p.Proveedor,
           GC: p.Grupo_Compras,
           Operador_OC: p.Operador_OC,
-          FE_CONT: p.Fe_Contabilizacion ? new Date(p.Fe_Contabilizacion) : null,
+          FE_CONT: p.Fe_Contabilizacion ? (typeof window.parseExcelDate === "function" ? window.parseExcelDate(p.Fe_Contabilizacion, true) : new Date(p.Fe_Contabilizacion)) : null,
           Dias_Atraso: p.Dias_Atraso || 0,
           Facturado_Debe: p.Total_Debe || 0,
           Recepcionado_Haber: p.Total_Haber || 0,
           Saldo_Neto: p.Saldo_Neto || 0,
-          FE_OC: p.Fecha_Entrega_OC ? new Date(p.Fecha_Entrega_OC) : null,
+          FE_OC: p.Fecha_Entrega_OC ? (typeof window.parseExcelDate === "function" ? window.parseExcelDate(p.Fecha_Entrega_OC, true) : new Date(p.Fecha_Entrega_OC)) : null,
           ESTADO: p.Estado_Vencimiento
         });
 
         // Formatos de celdas
         // FE CONT. (col 7)
         const cellFeCont = row.getCell(7);
-        if (cellFeCont.value) cellFeCont.numFmt = "DD/MM/YYYY";
+        if (cellFeCont.value instanceof Date) cellFeCont.numFmt = "dd/mm/yyyy";
 
         // Dias Atraso (col 8)
         row.getCell(8).numFmt = "0";
@@ -594,7 +594,7 @@
 
         // FE OC (col 12)
         const cellFeOc = row.getCell(12);
-        if (cellFeOc.value) cellFeOc.numFmt = "DD/MM/YYYY";
+        if (cellFeOc.value instanceof Date) cellFeOc.numFmt = "dd/mm/yyyy";
       });
 
       // Bordes y alineación de datos

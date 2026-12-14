@@ -2006,8 +2006,23 @@ EQUIPOS MENORES = if List.Sum({[PREPARACION], [TRANSPORTEyALM]}) > 0 then 1 else
         
         rowObj.eachCell((cell, colNumber) => {
            const h = allHeaders[colNumber - 1] || "";
-           const isCode = /(nro|numero|número|num|c[oó]digo|cod|item|pos|doc|va01|va21|cliente|proveedor|centro|almac[eé]n|material|prioridad)/i.test(h);
-           if (isCode) {
+           const isDateCol = (typeof window.isDateColumnHeader === 'function')
+             ? window.isDateColumnHeader(h)
+             : /(\bfecha\b|(?:^|\s)f\.\s*[a-záéíóúñ])/i.test(h);
+           const isCode = !isDateCol && /(nro|numero|número|num|c[oó]digo|cod|item|pos|doc|va01|va21|cliente|proveedor|centro|almac[eé]n|material|prioridad)/i.test(h);
+           const parsedDate = isDateCol && (typeof window.parseExcelDate === 'function')
+             ? window.parseExcelDate(cell.value, true)
+             : null;
+
+           if (parsedDate) {
+              cell.value = parsedDate;
+              cell.numFmt = 'dd/mm/yyyy';
+              cell.alignment = { vertical: 'middle', horizontal: 'center' };
+           } else if (isDateCol) {
+              const sVal = String(cell.value === null || cell.value === undefined ? "" : cell.value).trim();
+              cell.value = sVal === "-" ? "" : sVal;
+              cell.alignment = { vertical: 'middle', horizontal: 'center' };
+           } else if (isCode) {
               cell.value = String(cell.value === null || cell.value === undefined ? "" : cell.value).trim();
               cell.numFmt = '@';
            } else if (typeof cell.value === 'number') {

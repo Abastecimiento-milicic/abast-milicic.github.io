@@ -297,6 +297,33 @@
       display: block;
       background: #f3f5f8;
     }
+
+    /* Botón naranja "Explicación del Reporte" exclusivo para sector ALMACÉN */
+    #btnExplicacionAlmacen {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: #ea580c;
+      color: #ffffff;
+      border: 1px solid #c2410c;
+      border-radius: 7px;
+      padding: 0 14px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.28);
+      transition: background 0.16s ease;
+    }
+    #btnExplicacionAlmacen:hover {
+      background: #c2410c;
+    }
+    body[data-sector="almacen"] #btnExplicacionAlmacen {
+      display: inline-flex;
+    }
 </style>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -318,6 +345,9 @@
     </div>
 
     <div class="topbar-right" style="display: flex; gap: 0.5rem; align-items: stretch;">
+      <button id="btnExplicacionAlmacen" type="button" onclick="window.openExplicacionAlmacen()" title="Explicación del Reporte de Almacén">
+        💡 Explicación del Reporte
+      </button>
       <div id="userGreeting" style="display: flex; align-items: center; font-weight: 600; font-size: 0.9rem; color: #1e293b; margin-right: 10px; padding: 0 10px; border-right: 1px solid #cbd5e1;"></div>
       <button class="btn-refresh-top" onclick="window.forceRefreshData()" title="Actualizar datos">
         <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -2602,26 +2632,26 @@
 </section>
 
     <section id="panel-seguimiento" class="tab-panel" style="display: none; padding: 0; margin: 0;">
-      <iframe id="seguimientoFrame" data-src="seguimiento.html?v=20261211_144900" title="Seguimiento ZSTATUS"></iframe>
+      <iframe id="seguimientoFrame" data-src="seguimiento.html?v=20261214_100100" title="Seguimiento ZSTATUS"></iframe>
     </section>
 
   </main>
 
   <script src="js/last-update-obras.js?v=20261211_084024"></script><script src="js/last-update-sede.js?v=20261211_084024"></script><script src="js/last-update-compras.js?v=20261211_084024"></script><script src="js/last-update-almacen.js?v=20261211_084024"></script><script src="js/last-update.js?v=20261211_084024"></script>
   <script src="js/help.js?v=20261211_084024"></script>
-  <script src="js/cache-utils.js?v=20261211_084024"></script>
+  <script src="js/cache-utils.js?v=20261214_100100"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
   
-  <script src="js/demoras.js?v=20261211_084024"></script>
+  <script src="js/demoras.js?v=20261214_100100"></script>
   <script src="js/resumen.js?v=20261211_084024"></script>
   <script src="js/cumplimiento.js?v=20261211_121600"></script>
-  <script src="js/cumplimiento-arriba.js?v=20261211_120000"></script>
+  <script src="js/cumplimiento-arriba.js?v=20261214_100100"></script>
   <script src="js/analisis-mm.js?v=20261211_084024"></script>
   <script src="js/evolucion.js?v=20261211_084024"></script>
   <script src="js/servicios.js?v=20261211_084024"></script>
   <script src="js/tiempos-entrega.js?v=20261211_084024"></script>
-  <script src="js/control-emrf.js?v=20261211_084024"></script>
-  <script src="js/control-movimientos.js?v=20261211_084024"></script>
+  <script src="js/control-emrf.js?v=20261214_100100"></script>
+  <script src="js/control-movimientos.js?v=20261214_100100"></script>
 
   <script>
     window.currentAppSector = 'abastecimiento';
@@ -2788,6 +2818,46 @@
       if (typeof window.setCumplimientoSector === 'function') {
         window.setCumplimientoSector(sec);
       }
+    };
+
+    window.openExplicacionAlmacen = function() {
+      if (typeof openHelp !== 'function') return;
+      openHelp('Explicación del Reporte de Almacén', `
+        <p style="margin-top: 0;">Este reporte mide el cumplimiento operativo del proceso en el que participa <strong>ALMACÉN</strong> para el procesamiento y entrega de pedidos.</p>
+
+        <div style="background-color: #f1f5f9; border-left: 4px solid #64748b; padding: 12px; border-radius: 4px; margin: 12px 0 16px;">
+          <strong style="color: #334155; display: block; margin-bottom: 4px;">📌 Aclaración Importante sobre el Cumplimiento:</strong>
+          Que un pedido figure como <strong>"NO CUMPLIDO"</strong> evalúa el indicador global del pedido y <em>no significa necesariamente que la demora sea responsabilidad de Almacén</em>.
+          <ul style="margin: 6px 0 0 18px; padding-left: 0; font-size: 0.89rem; color: #475569;">
+            <li><strong>Ej: Compras pendientes:</strong> Si el pedido no ha llegado a la sede, Almacén aún no puede iniciar el proceso de picking.</li>
+            <li><strong>Ej: Material en tránsito:</strong> En pedidos ZPAS, si el material sigue en transporte, la métrica refleja el estado del flujo completo, no la gestión interna del almacén.</li>
+          </ul>
+        </div>
+
+        <h4 style="margin: 14px 0 8px 0; color: #1e293b;">📋 Criterios de Estado por Tipo de Pedido</h4>
+        <ul>
+          <li>
+            <strong>ZPAS y ZPOE:</strong> Se consideran <strong>CUMPLIDOS</strong> cuando el estado es <em style="color: #166534;">CUMPLIDO, CONSUMIDO, CONSUMIDO PARCIAL o ALMACENADO</em>. La evaluación compara la <strong>Fecha de Entrega Esperada</strong> con la <strong>Fecha de Almacenamiento Sello</strong> (llegada al almacén del cliente).
+          </li>
+          <li>
+            <strong>ZPAN y ZPAI:</strong> Se consideran <strong>CUMPLIDOS</strong> cuando el estado es <em style="color: #166534;">DESPACHADO, CUMPLIDO, CONSUMIDO, CONSUMIDO PARCIAL o ALMACENADO</em>.
+          </li>
+        </ul>
+
+        <div style="background-color: #fff7ed; padding: 12px; border-left: 4px solid #F26716; border-radius: 4px; margin: 14px 0 4px;">
+          <strong style="color: #c2410c; display: block; margin-bottom: 4px;">⏱️ Regla de Evaluación de Tiempos (ZPAN / ZPAI):</strong>
+          <p style="margin: 0 0 8px 0; font-size: 0.9rem;">
+            Si el material llegó al almacén del cliente en término (antes o el mismo día de la <strong>Fecha de Entrega Esperada</strong>), la gestión del almacén <strong>se considera automáticamente CUMPLIDA</strong>. No se evalúan los tiempos internos de procesamiento de almacén ya que la fecha comprometida con el cliente se cumplió.
+          </p>
+          <p style="margin: 0 0 4px 0; font-size: 0.9rem;">
+            Si el material <strong>no llegó en término</strong>, se evalúa el tiempo de procesamiento en almacén comparando la <strong>Fecha Cont. VL</strong> contra la <strong>Fecha Sello (de Recepción)</strong> bajo los siguientes plazos:
+          </p>
+          <ul style="margin: 4px 0 0 18px; padding-left: 0; font-size: 0.89rem;">
+            <li><strong>Plazo estándar:</strong> Hasta 6 días.</li>
+            <li><strong>Con prioridad / urgencia:</strong> Hasta 4 días.</li>
+          </ul>
+        </div>
+      `, '💡');
     };
 
     window.switchSedeTab = function(sedeTab) { document.querySelectorAll('.tabs .tab').forEach(el => el.classList.remove('active')); const activeBtn = document.querySelector(`.tabs .sede-tab[data-sede-tab="${sedeTab}"]`); if (activeBtn) activeBtn.classList.add('active'); document.querySelectorAll('.tab-panel').forEach(el => el.style.display = 'none'); const wasCollapsed = document.body.classList.contains('sidebar-collapsed'); document.body.className = 'page-cumplimiento has-st-sidebar' + (wasCollapsed ? ' sidebar-collapsed' : ''); const subtitleEl = document.getElementById('topbarSubtitle'); const sedeTitles = { sede: 'SEDE - CUMPLIMIENTO', sede_reap: 'SEDE - Reaprovicionamiento de materiales', sede_pi: 'SEDE - Pedidos de informacion', sede_servicios: 'SERVICIOS Y SUBCONTRATOS' }; if (subtitleEl) subtitleEl.textContent = sedeTitles[sedeTab] || sedeTitles.sede; if (typeof window.syncTopScheduleBadge === 'function') window.syncTopScheduleBadge('sede'); if (typeof window.syncSectorLastUpdate === 'function') window.syncSectorLastUpdate('sede'); const incCard = document.getElementById('cumpl_incompletosCard'); if (incCard) incCard.style.display = (sedeTab !== 'sede_servicios') ? 'flex' : 'none'; if (sedeTab === 'sede_servicios') { const p = document.getElementById('panel-servicios'); if (p) p.style.display = 'block'; if (typeof window.loadServiciosSector === 'function') window.loadServiciosSector('sede'); } else { const p = document.getElementById('panel-cumplimiento'); if (p) p.style.display = 'block'; if (typeof window.setCumplimientoSector === 'function') window.setCumplimientoSector(sedeTab); } setTimeout(() => { window.dispatchEvent(new Event('resize')); window.scrollTo({ top: 0, behavior: 'instant' }); }, 50); }; 

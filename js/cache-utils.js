@@ -193,6 +193,75 @@
   };
 
   /**
+   * Detecta si el encabezado de una columna corresponde a una fecha.
+   */
+  window.isDateColumnHeader = function(hName) {
+    const h = String(hName || "").replace(/^\uFEFF/, "").trim();
+    if (!h) return false;
+    if (/muy\s*cercana|cercana|cantidad|cant\.|dias|d[ií]as|diferencia|dif_|tiempo|plazo|mes\b|a[ñn]o\b|clave/i.test(h)) {
+      return false;
+    }
+    return /(\bfecha\b|ultimafecha|\bfec\.|\bfe\.|\bfe\s+(cont|oc)\b|(?:^|\s)f\.\s*[a-záéíóúñ]|\bdate\b)/i.test(h);
+  };
+
+  /**
+   * Convierte un valor (Date, string DD/MM/YYYY, YYYY-MM-DD, DD.MM.YYYY o serial Excel)
+   * en un objeto Date UTC (medianoche UTC) para que ExcelJS lo guarde como Fecha real sin desfasaje de zona horaria.
+   */
+  window.parseExcelDate = function(rawVal, allowExcelSerial = false) {
+    if (rawVal === null || rawVal === undefined || rawVal === "") return null;
+
+    if (rawVal instanceof Date) {
+      if (isNaN(rawVal.getTime())) return null;
+      return new Date(Date.UTC(rawVal.getUTCFullYear(), rawVal.getUTCMonth(), rawVal.getUTCDate()));
+    }
+
+    if (typeof rawVal === "number") {
+      if (allowExcelSerial && Number.isFinite(rawVal) && rawVal >= 20000 && rawVal <= 80000) {
+        return new Date(Math.round((Math.floor(rawVal) - 25569) * 86400 * 1000));
+      }
+      return null;
+    }
+
+    const s = String(rawVal).replace(/^\uFEFF/, "").trim();
+    if (!s || s === "-" || s === "—" || /^s\/d$/i.test(s)) return null;
+
+    const makeUtc = (y, m, d) => {
+      if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+      return dt;
+    };
+
+    // 1. ISO: YYYY-MM-DD o YYYY/MM/DD (con hora opcional)
+    let m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:[T\s]\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/);
+    if (m) return makeUtc(Number(m[1]), Number(m[2]), Number(m[3]));
+
+    // 2. Latino / SAP: DD/MM/YYYY, DD-MM-YYYY o DD.MM.YYYY (con hora opcional)
+    m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$/);
+    if (m) return makeUtc(Number(m[3]), Number(m[2]), Number(m[1]));
+
+    // 3. Año de 2 dígitos (solo si la columna es explícitamente de fecha): DD/MM/YY
+    if (allowExcelSerial) {
+      m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2})$/);
+      if (m) {
+        const y2 = Number(m[3]);
+        const fullY = y2 >= 70 ? 1900 + y2 : 2000 + y2;
+        return makeUtc(fullY, Number(m[2]), Number(m[1]));
+      }
+      // 4. Serial numérico de Excel en string (ej: "45993" en ALMACEN.csv)
+      if (/^\d{5}(?:[.,]\d+)?$/.test(s)) {
+        const serial = Number(s.replace(",", "."));
+        if (Number.isFinite(serial) && serial >= 20000 && serial <= 80000) {
+          return new Date(Math.round((Math.floor(serial) - 25569) * 86400 * 1000));
+        }
+      }
+    }
+
+    return null;
+  };
+
+  /**
    * Universal ExcelJS download helper.
    */
   window.saveAsExcel = async function(filename, sheetName, headers, rows, colKeys = null) {
@@ -296,55 +365,72 @@
           const strVal = (rawVal === null || rawVal === undefined) ? "" : String(rawVal).trim();
           const hClean = hName.toLowerCase();
 
+          // 0. Columnas de fecha (prioridad máxima, antes de isCodeOrIdCol ya que headers como
+          // "FECHA EMISION OC", "FECHA EMISION SOLPED", "FECHA DE BLOQUEO", "Fecha de documento"
+          // contienen palabras clave de códigos/documentos)
+          const isDateCol = window.isDateColumnHeader(hName);
+
           // 1. Columnas explícitamente monetarias (únicas con formato de moneda con separador de miles)
-          const isCurrencyCol = /(valor|importe|monto|precio|costo|saldo|debe|haber|pesos|dolar|ars|usd|\$)/i.test(hClean);
+          const isCurrencyCol = !isDateCol && /(valor|importe|monto|precio|costo|saldo|debe|haber|pesos|dolar|ars|usd|\$)/i.test(hClean);
 
           // 2. Columnas de códigos, IDs, documentos, pedidos, posiciones, referencias, etc.
           // DEBEN SER ESTRICTAMENTE TEXTO (sin puntos, sin notación científica, sin perder ceros iniciales)
-          const isCodeOrIdCol = /(nro|numero|número|num|c[oó]digo|cod|item|pos|doc|va01|va21|va02|va03|me21|me22|me23|me2l|me2m|me2n|fbl3n|mb52|pedido|orden|oc|co|solped|solicitud|cliente|proveedor|material|centro|almac[eé]n|lote|concat|asignaci[oó]n|cuenta|referencia|ref|pep|motivo|rechazo|indicador|bloqueo|prioridad|grupo|clase|tipo|id|pieza|fabricante|ubicaci[oó]n|unidad|moneda)/i.test(hClean);
+          const isCodeOrIdCol = !isDateCol && /(nro|numero|número|num|c[oó]digo|cod|item|pos|doc|va01|va21|va02|va03|me21|me22|me23|me2l|me2m|me2n|fbl3n|mb52|pedido|orden|oc|co|solped|solicitud|cliente|proveedor|material|centro|almac[eé]n|lote|concat|asignaci[oó]n|cuenta|referencia|ref|pep|motivo|rechazo|indicador|bloqueo|prioridad|grupo|clase|tipo|id|pieza|fabricante|ubicaci[oó]n|unidad|moneda)/i.test(hClean);
 
-          // 3. Detectar códigos con ceros a la izquierda (ej: "00375", "04") o números largos en columnas no monetarias
-          const hasLeadingZero = /^0\d+$/.test(strVal);
-          const isLongCodeNumber = !isCurrencyCol && /^\d{5,}$/.test(strVal);
+          // Detectar fecha real (en columnas de fecha permite seriales Excel y años de 2 dígitos;
+          // en otras columnas no-código también convierte fechas inequívocas DD/MM/YYYY o YYYY-MM-DD)
+          const parsedDate = (isDateCol || (!isCodeOrIdCol && !isCurrencyCol))
+            ? window.parseExcelDate(rawVal, isDateCol)
+            : null;
 
-          let isNumeric = false;
-          let numVal = null;
+          if (parsedDate) {
+            cell.value = parsedDate;
+            cell.numFmt = 'dd/mm/yyyy';
+            cell.alignment = { vertical: 'middle', horizontal: 'center' };
+          } else {
+            // 3. Detectar códigos con ceros a la izquierda (ej: "00375", "04") o números largos en columnas no monetarias
+            const hasLeadingZero = /^0\d+$/.test(strVal);
+            const isLongCodeNumber = !isCurrencyCol && /^\d{5,}$/.test(strVal);
 
-          if (!isCodeOrIdCol && !hasLeadingZero && !isLongCodeNumber && strVal !== "") {
-            let cleanNumStr = strVal;
-            if (/^\d{1,3}(\.\d{3})+$/.test(cleanNumStr)) {
-              cleanNumStr = cleanNumStr.replace(/\./g, '');
-            } else if (/^\d{1,3}(\.\d{3})+,\d+$/.test(cleanNumStr)) {
-              cleanNumStr = cleanNumStr.replace(/\./g, '').replace(',', '.');
-            } else if (/^-?\d+,\d+$/.test(cleanNumStr)) {
-              cleanNumStr = cleanNumStr.replace(',', '.');
-            }
+            let isNumeric = false;
+            let numVal = null;
 
-            if (/^-?\d+(\.\d+)?$/.test(cleanNumStr)) {
-              const n = Number(cleanNumStr);
-              if (Number.isFinite(n) && !isNaN(n) && Math.abs(n) < 1e15) {
-                isNumeric = true;
-                numVal = n;
+            if (!isDateCol && !isCodeOrIdCol && !hasLeadingZero && !isLongCodeNumber && strVal !== "") {
+              let cleanNumStr = strVal;
+              if (/^\d{1,3}(\.\d{3})+$/.test(cleanNumStr)) {
+                cleanNumStr = cleanNumStr.replace(/\./g, '');
+              } else if (/^\d{1,3}(\.\d{3})+,\d+$/.test(cleanNumStr)) {
+                cleanNumStr = cleanNumStr.replace(/\./g, '').replace(',', '.');
+              } else if (/^-?\d+,\d+$/.test(cleanNumStr)) {
+                cleanNumStr = cleanNumStr.replace(',', '.');
+              }
+
+              if (/^-?\d+(\.\d+)?$/.test(cleanNumStr)) {
+                const n = Number(cleanNumStr);
+                if (Number.isFinite(n) && !isNaN(n) && Math.abs(n) < 1e15) {
+                  isNumeric = true;
+                  numVal = n;
+                }
               }
             }
-          }
 
-          if (isNumeric && numVal !== null) {
-            cell.value = numVal;
-            cell.alignment = { vertical: 'middle', horizontal: 'right' };
-            if (isCurrencyCol) {
-              cell.numFmt = '$ #,##0.00';
-            } else if (Number.isInteger(numVal)) {
-              cell.numFmt = '0'; // Sin separadores de miles
+            if (isNumeric && numVal !== null) {
+              cell.value = numVal;
+              cell.alignment = { vertical: 'middle', horizontal: 'right' };
+              if (isCurrencyCol) {
+                cell.numFmt = '$ #,##0.00';
+              } else if (Number.isInteger(numVal)) {
+                cell.numFmt = '0'; // Sin separadores de miles
+              } else {
+                cell.numFmt = '0.00'; // Sin separadores de miles
+              }
             } else {
-              cell.numFmt = '0.00'; // Sin separadores de miles
-            }
-          } else {
-            // Guardar como TEXTO EXACTO sin formato de miles ni puntos
-            cell.value = strVal;
-            cell.numFmt = '@';
-            if (isCodeOrIdCol && !/descripcion|motivo|texto|comentario|nombre|ref\.cliente/i.test(hClean)) {
-              cell.alignment = { vertical: 'middle', horizontal: 'center' };
+              // Guardar como TEXTO EXACTO sin formato de miles ni puntos
+              cell.value = strVal;
+              cell.numFmt = '@';
+              if (isDateCol || (isCodeOrIdCol && !/descripcion|motivo|texto|comentario|nombre|ref\.cliente/i.test(hClean))) {
+                cell.alignment = { vertical: 'middle', horizontal: 'center' };
+              }
             }
           }
 
@@ -388,8 +474,8 @@
         let maxLen = 10;
         col.eachCell({ includeHeader: true }, cell => {
           const val = cell.value;
-          if (val) {
-            const len = val.toString().length;
+          if (val !== null && val !== undefined && val !== '') {
+            const len = (val instanceof Date) ? 12 : val.toString().length;
             if (len > maxLen) maxLen = len;
           }
         });

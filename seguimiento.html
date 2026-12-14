@@ -353,64 +353,75 @@
       left: 0;
       right: 0;
       z-index: 45;
-      background: #f1f3f4;
+      background: #eef1f5;
       border-top: 1px solid #cbd5e1;
       box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
-      padding: 0 12px;
+      padding: 4px 12px 0;
       display: flex;
-      align-items: center;
-      gap: 2px;
+      align-items: flex-end;
+      gap: 4px;
       overflow-x: auto;
       scrollbar-width: thin;
     }
     .sheet-tab {
-      border: none;
-      background: transparent;
-      padding: 8px 9px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-bottom: 3px solid var(--tab-accent, #64748b);
+      border-radius: 6px 6px 0 0;
+      background: var(--tab-bg, #f1f5f9);
+      padding: 6px 9px 7px;
       font-size: 0.74rem;
       font-weight: 600;
-      color: #4b5563;
+      color: var(--tab-fg, #334155);
       cursor: pointer;
-      border-bottom: 3px solid transparent;
       font-family: inherit;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
+      transition: filter 0.12s ease, transform 0.12s ease, background 0.12s ease;
     }
-    .sheet-tab:hover { background: rgba(0,0,0,0.04); }
+    .sheet-tab:hover { filter: brightness(0.95); }
     .sheet-tab.active {
-      background: #ffffff;
-      color: #14532d;
-      border-bottom-color: #4d7c3f;
+      background: var(--tab-accent, #4d7c3f);
+      border-color: var(--tab-accent, #4d7c3f);
+      border-bottom-color: rgba(15, 23, 42, 0.35);
+      color: #ffffff;
       font-weight: 700;
+      box-shadow: 0 -2px 6px rgba(15, 23, 42, 0.12);
+      filter: none;
     }
-    .sheet-tab.tab-empty { opacity: 0.52; }
+    .sheet-tab.tab-empty { opacity: 0.65; }
+    .sheet-tab.tab-empty:hover,
     .sheet-tab.tab-empty.active { opacity: 1; }
     .sheet-tab .tab-dot {
       display: inline-block;
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       flex-shrink: 0;
+      background: var(--tab-accent, #64748b);
+    }
+    .sheet-tab.active .tab-dot {
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
     }
     .tab-cnt {
       font-size: 0.69rem;
-      background: #e2e8f0;
-      color: #334155;
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--tab-fg, #334155);
       padding: 0 5px;
       border-radius: 999px;
       font-weight: 700;
     }
     .sheet-tab.active .tab-cnt {
-      background: var(--sage-light);
-      color: #14532d;
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
     }
     .tab-sep {
       width: 1px;
-      height: 18px;
+      height: 20px;
       background: #cbd5e1;
-      margin: 0 4px;
+      margin: 0 3px 6px;
       flex-shrink: 0;
     }
 
@@ -489,6 +500,211 @@
       font-family: Consolas, "Courier New", monospace;
       font-weight: 700;
     }
+
+    /* Botón y modal de explicación de clasificación */
+    .btn-help {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1e3a8a;
+    }
+    .btn-help:hover {
+      background: #dbeafe;
+      border-color: #60a5fa;
+    }
+    .help-icon-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #1e40af;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .th-help-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid #4b5563;
+      background: rgba(255, 255, 255, 0.85);
+      color: #1f2937;
+      font-size: 0.68rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+      margin-left: 2px;
+      transition: all 0.14s ease;
+    }
+    .th-help-btn:hover {
+      background: #1e40af;
+      border-color: #1e40af;
+      color: #fff;
+    }
+    .rules-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      z-index: 95;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .rules-backdrop.open { display: flex; }
+    .rules-modal {
+      width: min(860px, 100%);
+      max-height: 88vh;
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid var(--border-dark);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .rules-head {
+      background: var(--sage-hdr);
+      border-bottom: 1px solid var(--border-dark);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .rules-head-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .rules-head-title h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+    .rules-head-title p {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      color: #334155;
+      font-weight: 600;
+    }
+    .rules-body {
+      padding: 16px 18px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 0.81rem;
+    }
+    .rules-intro {
+      background: #f0f7ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid #2563eb;
+      border-radius: 6px;
+      padding: 9px 12px;
+      color: #1e3a5f;
+      line-height: 1.45;
+    }
+    .rules-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+    .rules-table th {
+      background: #f1f5f9;
+      color: var(--text);
+      font-weight: 700;
+      text-align: left;
+      padding: 7px 9px;
+      border: 1px solid var(--border-soft);
+      white-space: nowrap;
+    }
+    .rules-table td {
+      padding: 7px 9px;
+      border: 1px solid var(--border-soft);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    .rules-table tbody tr:nth-child(even) { background: #fafbfc; }
+    .rule-order {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-weight: 800;
+      font-size: 0.73rem;
+    }
+    .rule-code {
+      display: inline-block;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 0 5px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    .rules-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 740px) { .rules-cards { grid-template-columns: 1fr; } }
+    .rules-card {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-size: 0.77rem;
+      line-height: 1.45;
+    }
+    .rules-card h4 {
+      margin: 0 0 6px;
+      font-size: 0.81rem;
+      color: var(--text);
+    }
+    .rules-card ul {
+      margin: 0;
+      padding-left: 16px;
+    }
+    .rules-card li { margin-bottom: 4px; }
+    .rule-reason-box {
+      background: #f0f7ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 8px 11px;
+      font-size: 0.8rem;
+      color: #1e3a5f;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .rule-reason-link {
+      border: none;
+      background: transparent;
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 0.76rem;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+      font-family: inherit;
+    }
   </style>
 </head>
 <body>
@@ -517,6 +733,10 @@
         <span class="btn-badge num" id="exportCount">0</span>
       </button>
       <button class="btn" id="btnDownloadCsv" disabled>CSV</button>
+      <button class="btn btn-help" id="btnHelpRules" type="button" title="Ver cómo se clasifica cada ítem">
+        <span class="help-icon-circle" aria-hidden="true">?</span>
+        <span>Cómo se clasifica</span>
+      </button>
     </div>
   </div>
 
@@ -594,7 +814,7 @@
                   <th data-col="descripcion"><span class="th-inner">Descripción del Ítem <span class="sort-ind"></span></span></th>
                   <th data-col="diasVsEsperada"><span class="th-inner">Días <span class="sort-ind"></span></span></th>
                   <th data-col="estado"><span class="th-inner">◉ Estado <span class="sort-ind"></span></span></th>
-                  <th data-col="macroSheet"><span class="th-inner">◉ Categoría <span class="sort-ind"></span></span></th>
+                  <th data-col="macroSheet"><span class="th-inner">◉ Categoría <button type="button" class="th-help-btn" id="btnHelpCol" title="Ver cómo se clasifica cada ítem" aria-label="Ver cómo se clasifica cada ítem">?</button> <span class="sort-ind"></span></span></th>
                   <th data-col="cantSol"><span class="th-inner">Cant. Solicitada <span class="sort-ind"></span></span></th>
                   <th data-col="cantPend"><span class="th-inner">Cant. Pend. <span class="sort-ind"></span></span></th>
                   <th data-col="fechaRecSello"><span class="th-inner">📅 F. Recep. / Sello <span class="sort-ind"></span></span></th>
@@ -688,6 +908,152 @@
     </aside>
   </div>
 
+  <!-- Modal explicación de clasificación -->
+  <div class="rules-backdrop" id="rulesBackdrop" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle">
+    <div class="rules-modal">
+      <div class="rules-head">
+        <div class="rules-head-title">
+          <span class="help-icon-circle" aria-hidden="true" style="width:24px;height:24px;font-size:0.88rem">?</span>
+          <div>
+            <h3 id="rulesModalTitle">¿Cómo se clasifica cada ítem?</h3>
+            <p>Criterios exactos de clasificación ZSTATUS (orden de prioridad 1 → 11)</p>
+          </div>
+        </div>
+        <button class="drawer-close" id="rulesClose" type="button" aria-label="Cerrar explicación">✕</button>
+      </div>
+      <div class="rules-body">
+        <div class="rules-intro">
+          Cada fila del archivo <strong>ZSTATUS</strong> se evalúa <strong>de arriba hacia abajo (Regla 1 a Regla 11)</strong>. En cuanto un ítem cumple una condición, queda asignado a esa categoría/hoja y <strong>no continúa</strong> evaluando las reglas siguientes.
+          <br />💡 <em>Tip:</em> hacé clic en cualquier fila de la tabla para ver en el panel lateral qué regla exacta clasificó a ese ítem.
+        </div>
+
+        <table class="rules-table">
+          <thead>
+            <tr>
+              <th style="text-align:center;width:48px">Orden</th>
+              <th style="width:175px">Categoría / Hoja</th>
+              <th>Criterio en el archivo SAP (ZSTATUS)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align:center"><span class="rule-order">1</span></td>
+              <td><span class="pill p-coral">EQM</span></td>
+              <td>
+                <span class="rule-code">CLASE DE DOC</span> es <span class="rule-code">ZPOE</span> o <span class="rule-code">ZPOD</span>.
+                <br /><span style="color:var(--muted)">Tiene prioridad máxima: incluso si el estado es cerrado, los ZPOE/ZPOD van a EQM (en Excel se agrupan en 3 bloques: ZPOE abiertos, ZPOE cumplidos y ZPOD).</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align:center"><span class="rule-order">2</span></td>
+              <td><span class="pill p-sage">ALM-CUMPLIDO</span></td>
+              <td>
+                <span class="rule-code">ESTADO ITEM</span> es cerrado:
+                <span class="rule-code">CUMPLIDO</span>, <span class="rule-code">ALMACENADO</span>, <span class="rule-code">CONSUMIDO</span>, <span class="rule-code">CANCELADO</span>, <span class="rule-code">ERROR</span>, <span class="rule-code">PROCESADO</span> o <span class="rule-code">RECEPCIONADO</span>.
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align:center"><span class="rule-order">3</span></td>
+              <td><span class="pill p-lav">PI</span></td>
+              <td>
+                <span class="rule-code">CLASE DE DOC</span> es <span class="rule-code">ZPIN</span>.
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align:center"><span class="rule-order">4</span></td>
+              <td><span class="pill p-sage">PICKEADO-DESPACHADO</span></td>
+              <td>
+                <span class="rule-code">ESTADO ITEM</span> es
+                <span class="rule-code">PICKEADO</span>, <span class="rule-code">PICKEADO PARCIAL</span>, <span class="rule-code">EMBALADO</span>, <span class="rule-code">EMBALADO PARCIAL</span>, <span class="rule-code">DESPACHADO</span> o <span class="rule-code">DESPACHADO PARCIAL</span>.
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align:center"><span class="rule-order">5</span></td>
+              <td><span class="pill p-blue">SERVICIOS</span></td>
+              <td>
+                <span class="rule-code">GRUPO DE COMPRA</span> es <span class="rule-code">C15</span>, <span class="rule-code">C23</span>, <span class="rule-code">C24</span> o <span class="rule-code">C25</span>,
+                <strong>o</strong> <span class="rule-code">DESCRIPCION ITEM</span> contiene <span class="rule-code">RDT </span>.
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align:center"><span class="rule-order">6</span></td>
+              <td><span class="pill p-lav">SUBCONTRATOS</span></td>
+              <td>
+                <span class="rule-code">GRUPO DE COMPRA</span> es <span class="rule-code">C26</span>.
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align:center"><span class="rule-order">7</span></td>
+              <td><span class="pill p-blue">SERVICIOS EQUIPOS</span></td>
+              <td>
+                <span class="rule-code">GRUPO DE COMPRA</span> es <span class="rule-code">C03</span>, <span class="rule-code">C04</span> o <span class="rule-code">EFO</span>
+                <strong>y</strong> <span class="rule-code">TIPO DE ITEM</span> contiene <span class="rule-code">SERVICIOS</span>.
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align:center"><span class="rule-order">8</span></td>
+              <td><span class="pill p-coral">PIM-OT</span></td>
+              <td>
+                <span class="rule-code">GRUPO DE COMPRA</span> es <span class="rule-code">374</span>, <span class="rule-code">C03</span>, <span class="rule-code">C04</span> o <span class="rule-code">EFO</span>,
+                <strong>y</strong> <span class="rule-code">REF.CLIENTE</span> contiene <span class="rule-code">OT</span> o <span class="rule-code">PIM</span>
+                (excepto si es servicio con <span class="rule-code">REP </span>).
+                <br /><span style="color:var(--muted)">También incluye filas sin VA/código/clase/tipo pero con Operador de VA y Descripción cargados.</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align:center"><span class="rule-order">9</span></td>
+              <td><span class="pill p-yellow">MM</span></td>
+              <td>
+                <span class="rule-code">TIPO DE ITEM</span> es
+                <span class="rule-code">MATERIALES STOCK</span>, <span class="rule-code">MATERIALES STOCK S/DEVOL</span> o <span class="rule-code">MATERIALES STOCK C/DEVOL</span>.
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align:center"><span class="rule-order">10</span></td>
+              <td><span class="pill p-yellow">COMPRA LOCAL</span></td>
+              <td>
+                <span class="rule-code">GRUPO DE COMPRA</span> es <span class="rule-code">374</span>.
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align:center"><span class="rule-order">11</span></td>
+              <td><span class="pill p-gray">MATERIALES</span></td>
+              <td>
+                <strong>Por defecto:</strong> todo ítem pendiente que no coincidió con ninguna de las reglas anteriores (1 a 10).
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="rules-cards">
+          <div class="rules-card">
+            <h4>📊 Estados y KPIs</h4>
+            <ul>
+              <li><strong>Cumplidos:</strong> <span class="rule-code">CUMPLIDO</span>, <span class="rule-code">ALMACENADO</span> y <span class="rule-code">CONSUMIDO</span>.</li>
+              <li><strong>Cancelados / Otros cerr.:</strong> <span class="rule-code">CANCELADO</span>, <span class="rule-code">ERROR</span>, <span class="rule-code">PROCESADO</span> y <span class="rule-code">RECEPCIONADO</span>.</li>
+              <li><strong>Pendientes:</strong> cualquier otro estado activo.</li>
+            </ul>
+          </div>
+          <div class="rules-card">
+            <h4>📅 Vencidos vs. En Plazo</h4>
+            <ul>
+              <li>Se calcula <span class="rule-code">Días = F. Esperada − Fecha de Corte</span>.</li>
+              <li><strong>Vencido (en rojo):</strong> ítem abierto con <span class="rule-code">Días &lt; 0</span>.</li>
+              <li><strong>En Plazo:</strong> <span class="rule-code">Días ≥ 0</span> o sin fecha esperada informada.</li>
+            </ul>
+          </div>
+          <div class="rules-card">
+            <h4>📦 Cant. Solicitada vs. Pend.</h4>
+            <ul>
+              <li><strong>Cant. Solicitada:</strong> valor directo de <span class="rule-code">CANTIDAD SOLICITADA</span>.</li>
+              <li><strong>Cant. Pend.:</strong> <span class="rule-code">0</span> si está cerrado; si no, <span class="rule-code">Pend. Adjudicar + Pend. Recep.</span> (o <span class="rule-code">Solicitada − Almacenada</span> si ambas son 0).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -739,22 +1105,23 @@
       textDark: "1F2937",
     };
 
-    const TAB_DOT_COLORS = {
-      "pendientes": "#4d7c3f",
-      "MM": "#f59e0b",
-      "COMPRA LOCAL": "#eab308",
-      "MATERIALES": "#64748b",
-      "PI": "#8b5cf6",
-      "SERVICIOS EQUIPOS": "#0ea5e9",
-      "PIM-OT": "#ef4444",
-      "EQM": "#dc2626",
-      "SERVICIOS": "#3b82f6",
-      "SUBCONTRATOS": "#7c3aed",
-      "PICKEADO-DESPACHADO": "#22c55e",
-      "ALM-CUMPLIDO": "#16a34a",
-      "otros_cerrados": "#64748b",
-      "Data": "#94a3b8",
-      "proveedores": "#e5989b",
+    const TAB_COLORS = {
+      "pendientes":          { accent: "#4d7c3f", bg: "#e6f2e1", fg: "#1b4322" },
+      "proveedores":         { accent: "#db2777", bg: "#fce7f3", fg: "#9d174d" },
+      "MM":                  { accent: "#b45309", bg: "#fef3c7", fg: "#92400e" },
+      "COMPRA LOCAL":        { accent: "#a16207", bg: "#fef9c3", fg: "#854d0e" },
+      "MATERIALES":          { accent: "#475569", bg: "#e2e8f0", fg: "#1e293b" },
+      "PI":                  { accent: "#7c3aed", bg: "#ede9fe", fg: "#5b21b6" },
+      "SERVICIOS EQUIPOS":   { accent: "#0284c7", bg: "#e0f2fe", fg: "#075985" },
+      "PIM-OT":              { accent: "#c2410c", bg: "#ffedd5", fg: "#9a3412" },
+      "EQM":                 { accent: "#dc2626", bg: "#fee2e2", fg: "#991b1b" },
+      "SERVICIOS":           { accent: "#2563eb", bg: "#dbeafe", fg: "#1e40af" },
+      "SUBCONTRATOS":        { accent: "#9333ea", bg: "#f3e8ff", fg: "#6b21a8" },
+      "PICKEADO-DESPACHADO": { accent: "#047857", bg: "#d1fae5", fg: "#065f46" },
+      "ALM-CUMPLIDO":        { accent: "#15803d", bg: "#dcfce7", fg: "#166534" },
+      "otros_cerrados":      { accent: "#57534e", bg: "#e7e5e4", fg: "#44403c" },
+      "CANCELADOS-OTROS":    { accent: "#57534e", bg: "#e7e5e4", fg: "#44403c" },
+      "Data":                { accent: "#0f766e", bg: "#ccfbf1", fg: "#115e59" },
     };
 
     const state = {
@@ -792,16 +1159,26 @@
       return s;
     }
 
+    function isMacroDateHeader(h) {
+      const s = normHdr(h);
+      if (!s || /MUY\s*CERCANA|DIAS|DÍAS|PLAZO|MES\b|AÑO\b|CLAVE/.test(s)) return false;
+      return /\bFECHA\b|\bFE\.|\bFEC\./.test(s);
+    }
+
     function parseExcelDate(v) {
       if (v === null || v === undefined || v === "") return "";
       if (typeof v === "number" && v > 20000 && v < 80000) {
-        return new Date(Math.round((v - 25569) * 86400 * 1000)).toISOString().slice(0, 10);
+        return new Date(Math.round((Math.floor(v) - 25569) * 86400 * 1000)).toISOString().slice(0, 10);
       }
       if (v instanceof Date && !isNaN(v)) return v.toISOString().slice(0, 10);
       const s = String(v).trim();
       if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-      const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      const m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$/);
       if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+      if (/^\d{5}(?:\.\d+)?$/.test(s)) {
+        const n = Number(s);
+        if (n > 20000 && n < 80000) return new Date(Math.round((Math.floor(n) - 25569) * 86400 * 1000)).toISOString().slice(0, 10);
+      }
       return "";
     }
 
@@ -826,34 +1203,34 @@
       const c14 = r.descripcion.toUpperCase();
 
       // Regla 1: EQM
-      if (e === "ZPOE") return { sheet: "EQM", sub: q === "CUMPLIDO" ? "eq2" : "eq1" };
-      if (e === "ZPOD") return { sheet: "EQM", sub: "eq3" };
+      if (e === "ZPOE") return { sheet: "EQM", sub: q === "CUMPLIDO" ? "eq2" : "eq1", reason: `Regla 1 · Clase de doc. ZPOE (${q === "CUMPLIDO" ? "Cumplido" : "Abierto"})` };
+      if (e === "ZPOD") return { sheet: "EQM", sub: "eq3", reason: "Regla 1 · Clase de doc. ZPOD" };
       // Regla 2: ALM-CUMPLIDO
-      if (CLOSED_DEFAULTS.has(q)) return { sheet: "ALM-CUMPLIDO", sub: "alm" };
+      if (CLOSED_DEFAULTS.has(q)) return { sheet: "ALM-CUMPLIDO", sub: "alm", reason: `Regla 2 · Estado cerrado (${r.estado})` };
       // Regla 3: PI
-      if (e === "ZPIN") return { sheet: "PI", sub: "pi" };
+      if (e === "ZPIN") return { sheet: "PI", sub: "pi", reason: "Regla 3 · Clase de doc. ZPIN" };
       // Regla 4: PICKEADO-DESPACHADO
-      if (PICKEADO_STATES.has(q)) return { sheet: "PICKEADO-DESPACHADO", sub: "pic" };
+      if (PICKEADO_STATES.has(q)) return { sheet: "PICKEADO-DESPACHADO", sub: "pic", reason: `Regla 4 · Estado logístico (${r.estado})` };
       // Regla 5: SERVICIOS
-      if (aa === "C15" || aa === "C23" || aa === "C24" || aa === "C25") return { sheet: "SERVICIOS", sub: "ser1" };
-      if (c14.includes("RDT ")) return { sheet: "SERVICIOS", sub: "ser2" };
+      if (aa === "C15" || aa === "C23" || aa === "C24" || aa === "C25") return { sheet: "SERVICIOS", sub: "ser1", reason: `Regla 5 · Grupo de compra ${r.grupoCompra}` };
+      if (c14.includes("RDT ")) return { sheet: "SERVICIOS", sub: "ser2", reason: 'Regla 5 · Descripción contiene "RDT "' };
       // Regla 6: SUBCONTRATOS
-      if (aa === "C26") return { sheet: "SUBCONTRATOS", sub: "subc" };
+      if (aa === "C26") return { sheet: "SUBCONTRATOS", sub: "subc", reason: "Regla 6 · Grupo de compra C26" };
       // Regla 7: SERVICIOS EQUIPOS
-      if ((aa === "C03" || aa === "C04" || aa === "EFO") && p.includes("SERVICIOS")) return { sheet: "SERVICIOS EQUIPOS", sub: "seq" };
+      if ((aa === "C03" || aa === "C04" || aa === "EFO") && p.includes("SERVICIOS")) return { sheet: "SERVICIOS EQUIPOS", sub: "seq", reason: `Regla 7 · Grupo ${r.grupoCompra} + Tipo contiene SERVICIOS` };
       // Regla 8: PIM-OT
       if (
         (aa === "374" || aa === "C03" || aa === "C04" || aa === "EFO") &&
         (f.includes("OT") || f.includes("PIM")) &&
         (!p.includes("SERVICIOS") || !f.includes("REP "))
-      ) return { sheet: "PIM-OT", sub: "pim" };
-      if (!c2 && !c3 && !e && !f && !c13 && !p && c12 && c14) return { sheet: "PIM-OT", sub: "pim" };
+      ) return { sheet: "PIM-OT", sub: "pim", reason: `Regla 8 · Grupo ${r.grupoCompra} + Ref. Cliente contiene OT/PIM` };
+      if (!c2 && !c3 && !e && !f && !c13 && !p && c12 && c14) return { sheet: "PIM-OT", sub: "pim", reason: "Regla 8 · Ítem manual sin VA/código/tipo (con Operador y Descripción)" };
       // Regla 9: MM
-      if (MM_TYPES.has(p)) return { sheet: "MM", sub: "mm" };
+      if (MM_TYPES.has(p)) return { sheet: "MM", sub: "mm", reason: `Regla 9 · Tipo de ítem de stock (${r.tipo})` };
       // Regla 10: COMPRA LOCAL
-      if (aa === "374") return { sheet: "COMPRA LOCAL", sub: "cl" };
+      if (aa === "374") return { sheet: "COMPRA LOCAL", sub: "cl", reason: "Regla 10 · Grupo de compra 374" };
       // Regla 11: MATERIALES
-      return { sheet: "MATERIALES", sub: "mat" };
+      return { sheet: "MATERIALES", sub: "mat", reason: "Regla 11 · Por defecto (no coincide con reglas 1–10)" };
     }
 
     function computePendingQty(r) {
@@ -925,6 +1302,7 @@
       const cls = classifyMacro(row);
       row.macroSheet = cls.sheet;
       row.macroSub = cls.sub;
+      row.macroReason = cls.reason;
       row.cantPend = computePendingQty(row);
       row.accion = computeAction(row);
       row.docRef = row.oc ? `OC ${row.oc}` : row.solped ? `SOLPED ${row.solped}` : row.nroCarga ? `Carga ${row.nroCarga}` : "—";
@@ -1127,9 +1505,10 @@
         if (t.sep) return `<span class="tab-sep"></span>`;
         const isActive = state.activeTab === t.id;
         const isEmpty = t.cnt === 0;
-        const dot = TAB_DOT_COLORS[t.id] || "#94a3b8";
-        return `<button class="sheet-tab ${isActive ? "active" : ""} ${isEmpty ? "tab-empty" : ""}" data-tab="${escapeHtml(t.id)}">
-          <span class="tab-dot" style="background:${dot}"></span>${escapeHtml(t.label)}${t.cnt !== null ? `<span class="tab-cnt num">${t.cnt}</span>` : ""}
+        const col = TAB_COLORS[t.id] || { accent: "#64748b", bg: "#f1f5f9", fg: "#334155" };
+        const styleAttr = `--tab-accent:${col.accent};--tab-bg:${col.bg};--tab-fg:${col.fg}`;
+        return `<button class="sheet-tab ${isActive ? "active" : ""} ${isEmpty ? "tab-empty" : ""}" data-tab="${escapeHtml(t.id)}" style="${styleAttr}">
+          <span class="tab-dot"></span>${escapeHtml(t.label)}${t.cnt !== null ? `<span class="tab-cnt num">${t.cnt}</span>` : ""}
         </button>`;
       }).join("");
 
@@ -1354,6 +1733,10 @@
         <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:9px 11px;border-radius:6px;font-size:0.83rem">
           <strong>Acción / Siguiente paso:</strong> ${escapeHtml(r.accion)}
         </div>
+        <div class="rule-reason-box">
+          <span><strong>Criterio de clasificación:</strong> ${escapeHtml(r.macroReason || r.macroSheet)}</span>
+          <button type="button" class="rule-reason-link" onclick="openRulesModal()">Ver todas las reglas</button>
+        </div>
         <div class="detail-grid">
           <div class="detail-box"><div class="k">Código Ítem</div><div class="v mono">${escapeHtml(r.codigo)}</div></div>
           <div class="detail-box"><div class="k">Grupo de Compra</div><div class="v mono">${escapeHtml(r.grupoCompra || "—")}</div></div>
@@ -1409,7 +1792,11 @@
       const otrosCerr = totalData - cumplidos - pendRows.length;
 
       // ===== HOJA 1: PENDIENTES =====
-      const ws = wb.addWorksheet("Pendientes", { views: [{ showGridLines: false, state: "frozen", xSplit: 1, ySplit: 14 }] });
+      const tabArgb = (key) => ({ argb: "FF" + ((TAB_COLORS[key]?.accent || "#4d7c3f").replace("#", "").toUpperCase()) });
+      const ws = wb.addWorksheet("Pendientes", {
+        properties: { tabColor: tabArgb("pendientes") },
+        views: [{ showGridLines: false, state: "frozen", xSplit: 1, ySplit: 14 }],
+      });
       ws.columns = [
         { width: 3 }, { width: 16 }, { width: 17 }, { width: 13 }, { width: 26 },
         { width: 38 }, { width: 10 }, { width: 18 }, { width: 22 },
@@ -1486,8 +1873,13 @@
 
       pendRows.forEach((r, idx) => {
         const rNum = startRow + 1 + idx;
-        const recSelloVal = formatRecSelloText(r.fechaRec, r.fechaSello, "\n") || "—";
-        ws.getRow(rNum).height = recSelloVal.includes("\n") ? 28 : 21;
+        const singleRecSelloIso = (r.fechaRec && r.fechaSello)
+          ? (r.fechaRec === r.fechaSello ? r.fechaRec : "")
+          : (r.fechaRec || r.fechaSello || "");
+        const recSelloVal = singleRecSelloIso
+          ? (isoToUtcDate(singleRecSelloIso) || formatRecSelloText(r.fechaRec, r.fechaSello, "\n") || "—")
+          : (formatRecSelloText(r.fechaRec, r.fechaSello, "\n") || "—");
+        ws.getRow(rNum).height = (typeof recSelloVal === "string" && recSelloVal.includes("\n")) ? 28 : 21;
         const vals = [
           `${r.va} / ${r.pos}`, r.docRef, isoToUtcDate(r.fechaEsperada) || "—", r.proveedor, r.descripcion,
           r.diasVsEsperada ?? "", r.estado, r.macroSheet, r.cantSol, r.cantPend, recSelloVal, r.accion,
@@ -1520,7 +1912,8 @@
             c.font = { name: "Calibri", size: 9.5, bold: true, color: { argb: "FF" + PALETTE.textDark } };
             c.numFmt = "#,##0.##";
           } else if (i === 10) {
-            c.alignment = { horizontal: "center", vertical: "center", wrapText: true };
+            c.alignment = { horizontal: "center", vertical: "center", wrapText: !(v instanceof Date) };
+            if (v instanceof Date) c.numFmt = "dd/mm/yyyy";
           } else {
             c.alignment = { horizontal: "left", vertical: "center" };
           }
@@ -1557,7 +1950,10 @@
       });
 
       const addMacroSheet = (name, groups, salto = 0, repetir = false) => {
-        const mws = wb.addWorksheet(name, { views: [{ state: "frozen", ySplit: 1 }] });
+        const mws = wb.addWorksheet(name, {
+          properties: { tabColor: tabArgb(name) },
+          views: [{ state: "frozen", ySplit: 1 }],
+        });
         const nc = state.rawHeaders.length;
         const keyWidths = { 1: 18, 2: 14, 3: 15, 4: 11, 5: 12, 6: 24, 12: 14, 13: 13, 14: 38, 15: 13, 16: 20, 17: 20, 20: 13, 21: 13, 27: 13, 35: 28 };
         mws.columns = state.rawHeaders.map((_, idx) => ({ width: keyWidths[idx + 1] || 14 }));
@@ -1594,8 +1990,10 @@
               const cell = mws.getCell(cur, ci);
               const val = arr[ci - 1] ?? "";
               const colLet = colIndexToLetter(ci);
-              if (MACRO_DATE_COL_LETTERS.has(colLet) && typeof val === "string" && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
-                const [y, m, d] = val.split("-").map(Number);
+              const isDateCol = MACRO_DATE_COL_LETTERS.has(colLet) || isMacroDateHeader(state.rawHeaders[ci - 1]);
+              const isoDate = isDateCol ? parseExcelDate(val) : "";
+              if (isoDate) {
+                const [y, m, d] = isoDate.split("-").map(Number);
                 cell.value = new Date(Date.UTC(y, m - 1, d));
                 cell.numFmt = "dd/mm/yyyy";
                 cell.alignment = { horizontal: "center", vertical: "center" };
@@ -1716,8 +2114,8 @@
 
           const clienteVal = cleanStr(aoa[1]?.[0]);
           const dateColIdxs = new Set();
-          normHeaders.forEach((_, idx) => {
-            if (MACRO_DATE_COL_LETTERS.has(colIndexToLetter(idx + 1))) dateColIdxs.add(idx);
+          normHeaders.forEach((h, idx) => {
+            if (MACRO_DATE_COL_LETTERS.has(colIndexToLetter(idx + 1)) || isMacroDateHeader(h)) dateColIdxs.add(idx);
           });
 
           const rawRows = [];
@@ -1833,9 +2231,31 @@
       });
     });
 
+    function openRulesModal() {
+      document.getElementById("rulesBackdrop").classList.add("open");
+    }
+    function closeRulesModal() {
+      document.getElementById("rulesBackdrop").classList.remove("open");
+    }
+
+    document.getElementById("btnHelpRules").addEventListener("click", openRulesModal);
+    document.getElementById("btnHelpCol").addEventListener("click", (e) => {
+      e.stopPropagation();
+      openRulesModal();
+    });
+    document.getElementById("rulesClose").addEventListener("click", closeRulesModal);
+    document.getElementById("rulesBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "rulesBackdrop") closeRulesModal();
+    });
+
     document.getElementById("drawerClose").addEventListener("click", () => document.getElementById("drawerBackdrop").classList.remove("open"));
     document.getElementById("drawerBackdrop").addEventListener("click", (e) => { if (e.target.id === "drawerBackdrop") e.target.classList.remove("open"); });
-    window.addEventListener("keydown", (e) => { if (e.key === "Escape") document.getElementById("drawerBackdrop").classList.remove("open"); });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.getElementById("drawerBackdrop").classList.remove("open");
+        closeRulesModal();
+      }
+    });
 
     // Drag & Drop
     let dragN = 0;

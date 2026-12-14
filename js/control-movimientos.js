@@ -857,6 +857,10 @@
       filteredMovs.forEach(r => {
         const ctdNum = parseFloat(String(r['Ctd.en UM entrada'] || '').replace(',', '.'));
         const impteNum = parseFloat(String(r['Impte.mon.local'] || '').replace(',', '.'));
+        const rawFe = r['Fe.contabilización'] || r['Fe.contabilizacion'] || '';
+        const parsedFe = (typeof window.parseExcelDate === 'function')
+          ? window.parseExcelDate(rawFe, true)
+          : null;
 
         const row = ws.addRow([
           r['Material'] || '',
@@ -866,7 +870,7 @@
           r['Clase de movimiento'] || '',
           r['Documento material'] || '',
           r['Posición doc.mat.'] || '',
-          r['Fe.contabilización'] || '',
+          parsedFe || rawFe,
           isNaN(ctdNum) ? (r['Ctd.en UM entrada'] || '') : ctdNum,
           r['Un.medida de entrada'] || '',
           r['Orden'] || '',
@@ -883,6 +887,11 @@
         ]);
 
         row.alignment = { vertical: 'middle' };
+        const feCell = row.getCell(8);
+        feCell.alignment = { vertical: 'middle', horizontal: 'center' };
+        if (parsedFe) {
+          feCell.numFmt = 'dd/mm/yyyy';
+        }
       });
 
       // Anchos y formatos de columnas
@@ -894,7 +903,7 @@
         { width: 12 }, // CMv
         { width: 18 }, // Doc Mat
         { width: 14 }, // Pos
-        { width: 15 }, // Fecha
+        { width: 15, numFmt: 'dd/mm/yyyy' }, // Fecha
         { width: 16, numFmt: '#,##0.00' }, // Cantidad
         { width: 12 }, // UM
         { width: 14 }, // Orden

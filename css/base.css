@@ -3922,6 +3922,12 @@ button.chart-bulb-btn:hover,
   }
 }
 
+/* Ocultar lamparitas en el sector ALMACÉN */
+body[data-sector="almacen"] button.chart-bulb-btn,
+body[data-sector="almacen"].page-cumplimiento .chart-icon-btn.chart-bulb-btn {
+  display: none !important;
+}
+
 .cumpl-help-dot {
   display: inline-block;
   width: 9px;

@@ -143,9 +143,9 @@
 
     /* Hoja estilo planilla */
     .sheet-outer {
-      max-width: 1520px;
-      margin: 16px auto 26px;
-      padding: 0 16px;
+      max-width: 1680px;
+      margin: 12px auto 24px;
+      padding: 0 10px;
     }
     .sheet-paper {
       background: #ffffff;
@@ -155,7 +155,7 @@
       overflow: hidden;
     }
     .sheet-body {
-      padding: 18px 20px 14px;
+      padding: 14px 12px 12px;
     }
 
     /* Banner verde salvia superior */
@@ -280,7 +280,7 @@
     table.sheet-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.78rem;
+      font-size: 0.73rem;
       background: #fff;
     }
     table.sheet-table thead th {
@@ -288,9 +288,11 @@
       color: var(--text);
       font-weight: 700;
       text-align: center;
-      padding: 7px 6px;
+      padding: 5px 4px;
       border: 1px solid #6b7280;
-      white-space: nowrap;
+      font-size: 0.71rem;
+      line-height: 1.15;
+      white-space: normal;
       cursor: pointer;
       user-select: none;
     }
@@ -298,22 +300,23 @@
     table.sheet-table thead th .th-inner {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
+      gap: 3px;
     }
-    table.sheet-table thead th .sort-ind { font-size: 0.68rem; color: #374151; }
+    table.sheet-table thead th .sort-ind { font-size: 0.65rem; color: #374151; }
 
     table.sheet-table tbody tr { cursor: pointer; transition: background 0.1s ease; }
     table.sheet-table tbody tr:hover { background: #f8fafc; }
     table.sheet-table tbody tr.row-overdue td { font-weight: 700; }
     table.sheet-table tbody td {
-      padding: 5px 6px;
+      padding: 4px 4px;
       border: 1px solid var(--border-soft);
       vertical-align: middle;
     }
     table.sheet-table tfoot td {
       background: var(--sage-total);
       border: 1px solid #6b7280;
-      padding: 7px 8px;
+      padding: 6px 6px;
       font-weight: 800;
       color: var(--text);
     }
@@ -323,28 +326,52 @@
       display: inline-flex;
       align-items: center;
       justify-content: space-between;
-      gap: 5px;
-      padding: 2px 8px;
+      gap: 3px;
+      padding: 2px 6px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.69rem;
       font-weight: 600;
       white-space: nowrap;
       max-width: 100%;
     }
-    .pill-wide { width: 100%; justify-content: space-between; }
-    .pill-caret { font-size: 0.58rem; opacity: 0.55; }
+    .pill-wide { width: 100%; max-width: 118px; justify-content: space-between; }
+    .pill-caret { font-size: 0.56rem; opacity: 0.55; flex-shrink: 0; }
     .p-coral { background: var(--coral-bg); color: var(--coral-fg); }
     .p-yellow { background: var(--yellow-bg); color: var(--yellow-fg); }
     .p-blue { background: var(--blue-bg); color: var(--blue-fg); }
     .p-sage { background: var(--sage-light); color: var(--green-fg); }
     .p-lav { background: var(--lav-bg); color: var(--lav-fg); }
     .p-gray { background: var(--gray-pill); color: var(--gray-fg); }
-    .pill-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pill-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
     .desc-main { font-weight: 600; color: inherit; }
-    .desc-sub { display: block; font-size: 0.7rem; color: var(--muted); font-weight: 400; }
+    .desc-sub { display: block; font-size: 0.66rem; color: var(--muted); font-weight: 400; }
     table.sheet-table tbody tr td.days-neg { color: #dc2626; font-weight: 700; }
     table.sheet-table tbody tr td.days-ok { color: var(--text); font-weight: 600; }
+    .oc-overdue-badge {
+      display: inline-block;
+      background: var(--coral-bg);
+      color: var(--coral-fg);
+      border: 1px solid #ef9a9a;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .rec-current-month-badge {
+      display: inline-block;
+      background: var(--sage-light);
+      color: var(--green-fg);
+      border: 1px solid #6aa84f;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .rec-current-month-badge .desc-sub {
+      color: var(--green-fg);
+      font-weight: 600;
+    }
 
     /* Pestañas inferiores fijas al pie de la pantalla (estilo Excel) */
     .sheet-tabs {
@@ -810,15 +837,16 @@
                 <tr>
                   <th data-col="va"><span class="th-inner">VA / Doc. Ref <span class="sort-ind"></span></span></th>
                   <th data-col="fechaEsperada"><span class="th-inner">📅 F. Esperada <span class="sort-ind"></span></span></th>
-                  <th data-col="proveedor"><span class="th-inner">🏢 Proveedor / Origen <span class="sort-ind"></span></span></th>
+                  <th data-col="proveedor"><span class="th-inner">🏢 Proveedor <span class="sort-ind"></span></span></th>
                   <th data-col="descripcion"><span class="th-inner">Descripción del Ítem <span class="sort-ind"></span></span></th>
                   <th data-col="diasVsEsperada"><span class="th-inner">Días <span class="sort-ind"></span></span></th>
                   <th data-col="estado"><span class="th-inner">◉ Estado <span class="sort-ind"></span></span></th>
                   <th data-col="macroSheet"><span class="th-inner">◉ Categoría <button type="button" class="th-help-btn" id="btnHelpCol" title="Ver cómo se clasifica cada ítem" aria-label="Ver cómo se clasifica cada ítem">?</button> <span class="sort-ind"></span></span></th>
-                  <th data-col="cantSol"><span class="th-inner">Cant. Solicitada <span class="sort-ind"></span></span></th>
+                  <th data-col="cantSol"><span class="th-inner">Cant. Sol. <span class="sort-ind"></span></span></th>
                   <th data-col="cantPend"><span class="th-inner">Cant. Pend. <span class="sort-ind"></span></span></th>
-                  <th data-col="fechaRecSello"><span class="th-inner">📅 F. Recep. / Sello <span class="sort-ind"></span></span></th>
+                  <th data-col="fechaRecSello"><span class="th-inner">F. Recep. / Sello <span class="sort-ind"></span></span></th>
                   <th data-col="accion"><span class="th-inner">Acción / Notas <span class="sort-ind"></span></span></th>
+                  <th data-col="grupoCompra"><span class="th-inner">Gpo. Compra <span class="sort-ind"></span></span></th>
                 </tr>
               </thead>
               <tbody id="tbodyPendientes"></tbody>
@@ -938,18 +966,20 @@
           <tbody>
             <tr>
               <td style="text-align:center"><span class="rule-order">1</span></td>
-              <td><span class="pill p-coral">EQM</span></td>
+              <td><span class="pill p-sage">ALM-CUMPLIDO</span></td>
               <td>
-                <span class="rule-code">CLASE DE DOC</span> es <span class="rule-code">ZPOE</span> o <span class="rule-code">ZPOD</span>.
-                <br /><span style="color:var(--muted)">Tiene prioridad máxima: incluso si el estado es cerrado, los ZPOE/ZPOD van a EQM (en Excel se agrupan en 3 bloques: ZPOE abiertos, ZPOE cumplidos y ZPOD).</span>
+                <span class="rule-code">ESTADO ITEM</span> es cerrado:
+                <span class="rule-code">CUMPLIDO</span>, <span class="rule-code">ALMACENADO</span>, <span class="rule-code">CONSUMIDO</span>, <span class="rule-code">PROCESADO</span> o <span class="rule-code">RECEPCIONADO</span>.
+                <br /><span style="color:var(--muted)">Los estados <span class="rule-code">CANCELADO</span> y <span class="rule-code">ERROR</span> se excluyen de <strong>ALM-CUMPLIDO</strong> y se agrupan únicamente en <strong>Cancelados / Otros cerr.</strong> (tampoco cuentan como pendientes ni vencidos).</span>
+                <br /><span style="color:var(--muted)">Tiene prioridad máxima: incluso si el ítem es EQM (ZPOE/ZPOD), si está CUMPLIDO o cerrado se considera cumplido y no aparece como pendiente ni vencido.</span>
+                <br /><span style="color:var(--muted)">También se considera <strong>CUMPLIDO</strong> cuando <span class="rule-code">CANTIDAD ALMACENADA = CANTIDAD SOLICITADA</span> (en ítems activos), o cuando el estado es <span class="rule-code">CONSUMIDO PARCIAL</span> con <span class="rule-code">CANTIDAD TOTAL RECEPCIONADA = CANTIDAD SOLICITADA</span> y <span class="rule-code">ALMACEN RECEPCION</span> igual a la obra (para obra <span class="rule-code">365</span> incluye almacenes <span class="rule-code">4400</span> y <span class="rule-code">4401</span>).</span>
               </td>
             </tr>
             <tr>
               <td style="text-align:center"><span class="rule-order">2</span></td>
-              <td><span class="pill p-sage">ALM-CUMPLIDO</span></td>
+              <td><span class="pill p-coral">EQM</span></td>
               <td>
-                <span class="rule-code">ESTADO ITEM</span> es cerrado:
-                <span class="rule-code">CUMPLIDO</span>, <span class="rule-code">ALMACENADO</span>, <span class="rule-code">CONSUMIDO</span>, <span class="rule-code">CANCELADO</span>, <span class="rule-code">ERROR</span>, <span class="rule-code">PROCESADO</span> o <span class="rule-code">RECEPCIONADO</span>.
+                <span class="rule-code">CLASE DE DOC</span> es <span class="rule-code">ZPOE</span> o <span class="rule-code">ZPOD</span> (ítems pendientes / abiertos).
               </td>
             </tr>
             <tr>
@@ -971,7 +1001,7 @@
               <td style="text-align:center"><span class="rule-order">5</span></td>
               <td><span class="pill p-blue">SERVICIOS</span></td>
               <td>
-                <span class="rule-code">GRUPO DE COMPRA</span> es <span class="rule-code">C15</span>, <span class="rule-code">C23</span>, <span class="rule-code">C24</span> o <span class="rule-code">C25</span>,
+                <span class="rule-code">GRUPO DE COMPRA</span> es <span class="rule-code">C15</span>, <span class="rule-code">C16</span>, <span class="rule-code">C23</span>, <span class="rule-code">C24</span> o <span class="rule-code">C25</span>,
                 <strong>o</strong> <span class="rule-code">DESCRIPCION ITEM</span> contiene <span class="rule-code">RDT </span>.
               </td>
             </tr>
@@ -1012,7 +1042,7 @@
               <td style="text-align:center"><span class="rule-order">10</span></td>
               <td><span class="pill p-yellow">COMPRA LOCAL</span></td>
               <td>
-                <span class="rule-code">GRUPO DE COMPRA</span> es <span class="rule-code">374</span>.
+                <span class="rule-code">GRUPO DE COMPRA</span> es <span class="rule-code">C01</span>, <span class="rule-code">C02</span> o <span class="rule-code">C07</span>.
               </td>
             </tr>
             <tr>
@@ -1060,6 +1090,10 @@
     // Estados que cuentan como Cumplido en el KPI de % Cumplimiento
     const CUMPLIDO_STATES = new Set([
       "CUMPLIDO", "ALMACENADO", "CONSUMIDO"
+    ]);
+    // Estados excluidos de ALM-CUMPLIDO (se mantienen cerrados y visibles solo en Cancelados / Otros cerr.)
+    const CANCELADO_ERROR_STATES = new Set([
+      "CANCELADO", "ERROR"
     ]);
     // Reglas exactas de Module1.bas (ProcesarArchivoSAP): todos los estados cerrados
     const CLOSED_DEFAULTS = new Set([
@@ -1146,7 +1180,17 @@
 
     function cleanStr(v) { return v === null || v === undefined ? "" : String(v).replace(/\u00a0/g, " ").trim(); }
     function normHdr(v) { return cleanStr(v).replace(/\s+/g, " ").toUpperCase(); }
-    function toNum(v) { const n = Number(v); return Number.isFinite(n) ? n : 0; }
+    function normHdrAscii(v) { return normHdr(v).normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+    function toNum(v) {
+      if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+      const s = cleanStr(v);
+      if (!s) return 0;
+      let norm = s;
+      if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(norm)) norm = norm.replace(/\./g, "").replace(",", ".");
+      else if (/^-?\d+,\d+$/.test(norm)) norm = norm.replace(",", ".");
+      const n = Number(norm);
+      return Number.isFinite(n) ? n : 0;
+    }
     function fmtNum(n) { return Number(n || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 }); }
 
     function colIndexToLetter(idx1) {
@@ -1202,17 +1246,32 @@
       const c13 = r.codigo;
       const c14 = r.descripcion.toUpperCase();
 
-      // Regla 1: EQM
-      if (e === "ZPOE") return { sheet: "EQM", sub: q === "CUMPLIDO" ? "eq2" : "eq1", reason: `Regla 1 · Clase de doc. ZPOE (${q === "CUMPLIDO" ? "Cumplido" : "Abierto"})` };
-      if (e === "ZPOD") return { sheet: "EQM", sub: "eq3", reason: "Regla 1 · Clase de doc. ZPOD" };
-      // Regla 2: ALM-CUMPLIDO
-      if (CLOSED_DEFAULTS.has(q)) return { sheet: "ALM-CUMPLIDO", sub: "alm", reason: `Regla 2 · Estado cerrado (${r.estado})` };
+      // Regla 1a: CANCELADO / ERROR (excluidos de ALM-CUMPLIDO; se agrupan en Cancelados / Otros cerr.)
+      if (CANCELADO_ERROR_STATES.has(q)) {
+        return {
+          sheet: "CANCELADOS-OTROS",
+          sub: "otros",
+          reason: `Regla 1 · Excluido de ALM-CUMPLIDO (${r.estado})`,
+        };
+      }
+      // Regla 1b: ALM-CUMPLIDO (todo ítem cumplido/cerrado excepto CANCELADO y ERROR, incluidos EQM / ZPOE / ZPOD)
+      if (CLOSED_DEFAULTS.has(q)) {
+        const reason = r.cumplidoPorAlm
+          ? `Regla 1 · Cumplido (${r.estadoOriginal} con Cant. Almacenada = Cant. Solicitada)`
+          : r.cumplidoPorRecepObra
+            ? `Regla 1 · Cumplido (CONSUMIDO PARCIAL con Cant. Recepcionada = Cant. Solicitada en Almacén de obra ${r.almacenRec})`
+            : `Regla 1 · Estado cerrado (${r.estado})`;
+        return { sheet: "ALM-CUMPLIDO", sub: "alm", reason };
+      }
+      // Regla 2: EQM (solo ZPOE / ZPOD pendientes)
+      if (e === "ZPOE") return { sheet: "EQM", sub: "eq1", reason: "Regla 2 · Clase de doc. ZPOE (Pendiente)" };
+      if (e === "ZPOD") return { sheet: "EQM", sub: "eq3", reason: "Regla 2 · Clase de doc. ZPOD (Pendiente)" };
       // Regla 3: PI
       if (e === "ZPIN") return { sheet: "PI", sub: "pi", reason: "Regla 3 · Clase de doc. ZPIN" };
       // Regla 4: PICKEADO-DESPACHADO
       if (PICKEADO_STATES.has(q)) return { sheet: "PICKEADO-DESPACHADO", sub: "pic", reason: `Regla 4 · Estado logístico (${r.estado})` };
       // Regla 5: SERVICIOS
-      if (aa === "C15" || aa === "C23" || aa === "C24" || aa === "C25") return { sheet: "SERVICIOS", sub: "ser1", reason: `Regla 5 · Grupo de compra ${r.grupoCompra}` };
+      if (aa === "C15" || aa === "C16" || aa === "C23" || aa === "C24" || aa === "C25") return { sheet: "SERVICIOS", sub: "ser1", reason: `Regla 5 · Grupo de compra ${r.grupoCompra}` };
       if (c14.includes("RDT ")) return { sheet: "SERVICIOS", sub: "ser2", reason: 'Regla 5 · Descripción contiene "RDT "' };
       // Regla 6: SUBCONTRATOS
       if (aa === "C26") return { sheet: "SUBCONTRATOS", sub: "subc", reason: "Regla 6 · Grupo de compra C26" };
@@ -1228,7 +1287,7 @@
       // Regla 9: MM
       if (MM_TYPES.has(p)) return { sheet: "MM", sub: "mm", reason: `Regla 9 · Tipo de ítem de stock (${r.tipo})` };
       // Regla 10: COMPRA LOCAL
-      if (aa === "374") return { sheet: "COMPRA LOCAL", sub: "cl", reason: "Regla 10 · Grupo de compra 374" };
+      if (aa === "C01" || aa === "C02" || aa === "C07") return { sheet: "COMPRA LOCAL", sub: "cl", reason: `Regla 10 · Grupo de compra ${r.grupoCompra}` };
       // Regla 11: MATERIALES
       return { sheet: "MATERIALES", sub: "mat", reason: "Regla 11 · Por defecto (no coincide con reglas 1–10)" };
     }
@@ -1242,21 +1301,67 @@
     function computeAction(r) {
       const st = r.estado.toUpperCase();
       if (st === "SIN TRATAMIENTO") return r.solped ? "Falta emitir OC (Compras)" : "Falta generar SOLPED / tratar";
-      if (st === "ADJUDICADO") return "Esperando entrega del proveedor";
+      if (st === "ADJUDICADO" || st === "ADJUDICADO PARCIAL") {
+        const fEnt = fmtDate(r.fechaEntregaOc);
+        return fEnt ? `Esperando entrega del proveedor (F. Entrega: ${fEnt})` : "Esperando entrega del proveedor";
+      }
       if (st === "CUMPLIDO PARCIAL") return r.pendRec > 0 ? "Recepción parcial pendiente (OC)" : "Almacenamiento parcial pendiente (Stock)";
       if (st === "EMBALADO" || st === "EMBALADO PARCIAL") return "Embalado en depósito — falta despacho";
       if (st === "PICKEADO" || st === "PICKEADO PARCIAL") return "Pickeado en depósito — en preparación";
-      if (st === "DESPACHADO" || st === "DESPACHADO PARCIAL") return "En tránsito — pendiente de recepción";
+      if (st === "DESPACHADO" || st === "DESPACHADO PARCIAL") {
+        const fDesp = fmtDate(r.fechaDespacho);
+        return fDesp ? `En tránsito — pendiente de recepción (F. Despacho: ${fDesp})` : "En tránsito — pendiente de recepción";
+      }
       if (st === "ALMACENADO") return "Almacenado en depósito";
       return r.estado;
     }
 
+    const OBRA_ALMACEN_ALIASES = {
+      "314": ["314", "26"],
+      "341": ["341", "35"],
+      "365": ["365", "4400", "4401"],
+      "378": ["378", "378B"],
+    };
+
+    function normCodeKey(v) {
+      const s = cleanStr(v).toUpperCase().replace(/\.0$/, "").replace(/[^A-Z0-9]/g, "");
+      return s.replace(/^0+/, "") || s;
+    }
+
+    function isAlmacenRecDeObra(almacenRec, cliente) {
+      const almKey = normCodeKey(almacenRec);
+      const cliStr = cleanStr(cliente);
+      if (!almKey || !cliStr) return false;
+
+      // Extraer código inicial de obra desde CLIENTE (ej: "00223 Comp Amb Santa Fe" -> "223", "00377-YPF 3° loop" -> "377")
+      const mNum = cliStr.match(/^\s*0*(\d+)/);
+      const obraKey = mNum ? mNum[1] : normCodeKey(cliStr.split(/[\s\-]+/)[0] || cliStr);
+      if (!obraKey) return false;
+
+      if (almKey === obraKey) return true;
+      const aliases = OBRA_ALMACEN_ALIASES[obraKey];
+      if (aliases && aliases.includes(almKey)) return true;
+      return false;
+    }
+
     function buildNormalizedRecord(headers, rawArr, clienteFallback) {
       const map = {};
+      const mapAscii = {};
       for (let i = 0; i < headers.length; i++) {
-        map[headers[i]] = rawArr[i] ?? "";
+        const val = rawArr[i] ?? "";
+        map[headers[i]] = val;
+        const ak = normHdrAscii(headers[i]);
+        if (ak && !(ak in mapAscii)) mapAscii[ak] = val;
       }
-      const get = (k) => map[k] ?? "";
+      const get = (k) => map[k] ?? mapAscii[normHdrAscii(k)] ?? "";
+      const getAlmacenRec = () => {
+        const direct = get("ALMACEN RECEPCION 1") || get("ALMACEN RECEPCION") || get("ALMACEN DE RECEPCION");
+        if (cleanStr(direct)) return cleanStr(direct);
+        for (const [k, v] of Object.entries(mapAscii)) {
+          if (/^ALMACEN.*RECEP/.test(k) && cleanStr(v)) return cleanStr(v);
+        }
+        return "";
+      };
       const row = {
         cliente: cleanStr(get("CLIENTE")) || clienteFallback || "",
         nroOrden: cleanStr(get("NRO DE ORDEN")),
@@ -1279,17 +1384,22 @@
         grupoCompra: cleanStr(get("GRUPO DE COMPRA")),
         oc: cleanStr(get("NRO. OC")),
         operadorOc: cleanStr(get("OPERADOR OC")),
-        fechaEntregaOc: parseExcelDate(get("FECHA ENTREGA OC")),
+        fechaEntregaOc: parseExcelDate(get("FECHA ENTREGA OC")) || parseExcelDate(get("PRIMERA FECHA ENTREGA OC")),
         proveedor: cleanStr(get("PROVEEDOR")) || "Stock Depósito",
         pendAdj: toNum(get("CANTIDAD PENDIENTE DE ADJUDICAR")),
-        pendRec: toNum(get("CANTIDAD TOTAL PENDIENTE RECEP.")),
+        pendRec: toNum(get("CANTIDAD TOTAL PENDIENTE RECEP.") || get("CANTITAD TOTAL PENDIENTE RECEP.")),
         cantRec: toNum(get("CANTIDAD TOTAL RECEPCIONADA")),
         nroRec: cleanStr(get("NRO. RECEPCION")),
+        almacenRec: getAlmacenRec(),
         fechaRec: parseExcelDate(get("FECHA RECEPCION")),
         fechaSello: parseExcelDate(get("FECHA SELLO")),
         vl: cleanStr(get("NRO. VL")),
         cantPick: toNum(get("CANTIDAD PICKING")),
         fechaPick: parseExcelDate(get("FECHA PICKING")),
+        fechaDespacho: parseExcelDate(get("FECHA CONTABILIZACION VL"))
+          || parseExcelDate(get("FECHA DE DESPACHO"))
+          || parseExcelDate(get("FECHA DESPACHO"))
+          || parseExcelDate(get("FECHA DE CARGA")),
         nroCarga: cleanStr(get("NRO DE CARGA")),
         txtCarga: cleanStr(get("TXT CARGA")),
         fechaCarga: parseExcelDate(get("FECHA DE CARGA")),
@@ -1299,6 +1409,24 @@
         fechaCumpl: parseExcelDate(get("FECHA CUMPLIMIENTO FINAL UNIFICADA")),
         _rawArr: rawArr,
       };
+      // Reglas de negocio de cumplimiento automático:
+      // 1) Ítem activo con Cant. Almacenada == Cant. Solicitada => CUMPLIDO
+      // 2) CONSUMIDO PARCIAL con Cant. Recepcionada == Cant. Solicitada y Almacén Recepción == Obra => CUMPLIDO
+      const stUp = row.estado.toUpperCase();
+      if (!CLOSED_DEFAULTS.has(stUp) && row.cantSol > 0 && Math.abs(row.cantAlm - row.cantSol) < 1e-6) {
+        row.estadoOriginal = row.estado;
+        row.estado = "CUMPLIDO";
+        row.cumplidoPorAlm = true;
+      } else if (
+        stUp === "CONSUMIDO PARCIAL" &&
+        row.cantSol > 0 &&
+        Math.abs(row.cantRec - row.cantSol) < 1e-6 &&
+        isAlmacenRecDeObra(row.almacenRec, row.cliente)
+      ) {
+        row.estadoOriginal = row.estado;
+        row.estado = "CUMPLIDO";
+        row.cumplidoPorRecepObra = true;
+      }
       const cls = classifyMacro(row);
       row.macroSheet = cls.sheet;
       row.macroSub = cls.sub;
@@ -1330,32 +1458,79 @@
       return rFmt || sFmt || "";
     }
 
-    function formatRecSelloHtml(rec, sello) {
+    const SERVICIO_SUBC_SHEETS = new Set([
+      "SERVICIOS", "SERVICIOS EQUIPOS", "SUBCONTRATOS"
+    ]);
+    function isServicioOSubcontrato(r) {
+      if (SERVICIO_SUBC_SHEETS.has(r.macroSheet)) return true;
+      const tipo = String(r.tipo || "").toUpperCase();
+      return tipo.includes("SERVICIOS") || tipo.includes("SUBCONTRAT");
+    }
+    function isInCurrentMonth(isoDate, refIso) {
+      if (!isoDate) return false;
+      const refYm = String(refIso || todayIso()).slice(0, 7);
+      return refYm.length === 7 && String(isoDate).slice(0, 7) === refYm;
+    }
+    function isServSubcRecMesVigente(r, refIso) {
+      if (!isServicioOSubcontrato(r)) return false;
+      return isInCurrentMonth(r.fechaRec, refIso) || isInCurrentMonth(r.fechaSello, refIso);
+    }
+
+    function formatRecSelloHtml(rec, sello, highlightCurrentMonth = false) {
       const rFmt = fmtDate(rec);
       const sFmt = fmtDate(sello);
+      let inner = "";
       if (rFmt && sFmt) {
-        if (rFmt === sFmt) return escapeHtml(rFmt);
-        return `Recep: ${escapeHtml(rFmt)}<span class="desc-sub">Sello: ${escapeHtml(sFmt)}</span>`;
+        inner = rFmt === sFmt
+          ? escapeHtml(rFmt)
+          : `Recep: ${escapeHtml(rFmt)}<span class="desc-sub">Sello: ${escapeHtml(sFmt)}</span>`;
+      } else if (rFmt) {
+        inner = escapeHtml(rFmt);
+      } else if (sFmt) {
+        inner = escapeHtml(sFmt);
+      } else {
+        return "—";
       }
-      if (rFmt) return escapeHtml(rFmt);
-      if (sFmt) return escapeHtml(sFmt);
-      return "—";
+      return highlightCurrentMonth
+        ? `<span class="rec-current-month-badge" title="Servicio/Subcontrato con recepción o sello en el mes vigente">${inner}</span>`
+        : inner;
+    }
+
+    function formatActionHtml(r) {
+      const st = String(r.estado || "").toUpperCase();
+      if ((st === "ADJUDICADO" || st === "ADJUDICADO PARCIAL") && r.fechaEntregaOc) {
+        const fEnt = fmtDate(r.fechaEntregaOc);
+        const isOverdue = typeof r.isEntregaOcOverdue === "boolean"
+          ? r.isEntregaOcOverdue
+          : (!CLOSED_DEFAULTS.has(st) && (diffDays(r.fechaEntregaOc, state.cutoffDate) ?? 0) < 0);
+        if (isOverdue) {
+          return `Esperando entrega del proveedor <span class="oc-overdue-badge">F. Entrega: ${escapeHtml(fEnt)}</span>`;
+        }
+        return `Esperando entrega del proveedor (F. Entrega: ${escapeHtml(fEnt)})`;
+      }
+      return escapeHtml(r.accion);
     }
 
     function enrichRows(rows) {
       return rows.map((r) => {
-        const dias = diffDays(r.fechaEsperada, state.cutoffDate);
-        const isClosed = CLOSED_DEFAULTS.has(r.estado.toUpperCase());
-        const isSinTrat = r.estado.toUpperCase().includes("SIN TRATAMIENTO");
+        const stUp = r.estado.toUpperCase();
+        const isClosed = CLOSED_DEFAULTS.has(stUp);
+        const dias = isClosed ? null : diffDays(r.fechaEsperada, state.cutoffDate);
+        const isSinTrat = stUp.includes("SIN TRATAMIENTO");
         const isOverdueOpen = !isClosed && dias !== null && dias < 0;
-        return { ...r, diasVsEsperada: dias, isClosed, isSinTrat, isOverdueOpen };
+        const diasEntregaOc = (!isClosed && (stUp === "ADJUDICADO" || stUp === "ADJUDICADO PARCIAL"))
+          ? diffDays(r.fechaEntregaOc, state.cutoffDate)
+          : null;
+        const isEntregaOcOverdue = diasEntregaOc !== null && diasEntregaOc < 0;
+        const recMesVigente = isServSubcRecMesVigente(r, state.cutoffDate);
+        return { ...r, diasVsEsperada: dias, isClosed, isSinTrat, isOverdueOpen, diasEntregaOc, isEntregaOcOverdue, isServSubcRecMesVigente: recMesVigente };
       });
     }
 
     function getActiveDashboardRows() {
       const enriched = enrichRows(state.rawRows);
       if (MACRO_OPEN_SHEETS.includes(state.activeTab)) {
-        return enriched.filter((r) => r.macroSheet === state.activeTab);
+        return enriched.filter((r) => r.macroSheet === state.activeTab && !r.isClosed);
       }
       if (state.scopeMode === "todos") return enriched;
       return enriched.filter((r) => !r.isClosed);
@@ -1538,14 +1713,15 @@
         : `Corte: ${fmtDate(state.cutoffDate)} · Sin archivo cargado`;
       document.getElementById("cutoffDate").value = state.cutoffDate;
 
+      const openScoped = scoped.filter((r) => !r.isClosed);
       document.getElementById("kpiTotal").textContent = fmtNum(total);
       document.getElementById("kpiCerrados").textContent = fmtNum(cumplidos);
-      document.getElementById("kpiPendLabel").textContent = isMacroOpenTab ? `En ${state.activeTab}` : "Pendientes";
-      document.getElementById("kpiPendientes").textContent = fmtNum(isMacroOpenTab ? scoped.length : activos);
+      document.getElementById("kpiPendLabel").textContent = isMacroOpenTab ? `Pendientes en ${state.activeTab}` : "Pendientes";
+      document.getElementById("kpiPendientes").textContent = fmtNum(isMacroOpenTab ? openScoped.length : activos);
       document.getElementById("kpiOtrosCerr").textContent = fmtNum(otrosCerr);
 
-      const vencidos = scoped.filter((r) => r.diasVsEsperada !== null && r.diasVsEsperada < 0).length;
-      const enPlazo = scoped.length - vencidos;
+      const vencidos = openScoped.filter((r) => r.diasVsEsperada !== null && r.diasVsEsperada < 0).length;
+      const enPlazo = openScoped.length - vencidos;
       drawBarChart(enPlazo, vencidos);
 
       document.getElementById("fCat").style.display = isMacroOpenTab ? "none" : "";
@@ -1580,7 +1756,7 @@
       const tbody = document.getElementById("tbodyPendientes");
       const tfoot = document.getElementById("tfootPendientes");
       if (!state.rawRows.length) {
-        tbody.innerHTML = `<tr><td colspan="11" class="empty-table-cta">
+        tbody.innerHTML = `<tr><td colspan="12" class="empty-table-cta">
           <div style="font-size:1rem;font-weight:700;color:#1f2937;margin-bottom:6px">📂 Cargá un archivo Excel para iniciar el seguimiento</div>
           <div style="font-size:0.83rem;margin-bottom:14px">Exportá desde SAP con la transacción <code>ZUFARGLOG0909N</code> · Vista: <code>/COORDI</code>, o arrastrá el archivo <strong>.xlsx</strong> sobre esta ventana.</div>
           <button class="btn btn-sage" type="button" onclick="document.getElementById('fileInput').click()">📂 Seleccionar archivo Excel ZSTATUS</button>
@@ -1589,7 +1765,7 @@
         return;
       }
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:30px;color:#64748b">No hay registros en esta vista con los filtros seleccionados.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:30px;color:#64748b">No hay registros en esta vista con los filtros seleccionados.</td></tr>`;
         tfoot.innerHTML = "";
         return;
       }
@@ -1603,15 +1779,16 @@
           <tr data-idx="${i}" class="${rowCls}">
             <td class="mono" style="text-align:center;white-space:nowrap"><strong>${escapeHtml(r.va)}</strong>/${escapeHtml(r.pos)}<span class="desc-sub">${escapeHtml(r.docRef)}</span></td>
             <td class="mono" style="text-align:center;white-space:nowrap">${escapeHtml(fmtDate(r.fechaEsperada) || "—")}</td>
-            <td style="max-width:165px"><span class="pill pill-wide p-gray" title="${escapeHtml(r.proveedor)}"><span class="pill-txt">${escapeHtml(r.proveedor)}</span><span class="pill-caret">▾</span></span></td>
-            <td style="max-width:255px"><span class="desc-main">${escapeHtml(r.descripcion)}</span><span class="desc-sub">Cód. ${escapeHtml(r.codigo)}${r.tipo ? " · " + escapeHtml(r.tipo) : ""}${r.grupoCompra ? " · " + escapeHtml(r.grupoCompra) : ""}</span></td>
+            <td style="max-width:125px"><span class="pill pill-wide p-gray" title="${escapeHtml(r.proveedor)}"><span class="pill-txt">${escapeHtml(r.proveedor)}</span><span class="pill-caret">▾</span></span></td>
+            <td style="max-width:205px"><span class="desc-main">${escapeHtml(r.descripcion)}</span><span class="desc-sub">Cód. ${escapeHtml(r.codigo)}${r.tipo ? " · " + escapeHtml(r.tipo) : ""}</span></td>
             <td class="num ${dCls}" style="text-align:center;white-space:nowrap">${dStr}</td>
             <td style="text-align:center"><span class="pill ${estadoPillClass(r.estado)}">${escapeHtml(r.estado)} <span class="pill-caret">▾</span></span></td>
             <td style="text-align:center"><span class="pill ${catPillClass(r.macroSheet)}">${escapeHtml(r.macroSheet)}</span></td>
-            <td class="num" style="text-align:right">${fmtNum(r.cantSol)}</td>
-            <td class="num" style="text-align:right;font-weight:700">${fmtNum(r.cantPend)}</td>
-            <td class="mono" style="text-align:center;white-space:nowrap">${formatRecSelloHtml(r.fechaRec, r.fechaSello)}</td>
-            <td style="max-width:185px">${escapeHtml(r.accion)}</td>
+            <td class="num" style="text-align:right;white-space:nowrap">${fmtNum(r.cantSol)}</td>
+            <td class="num" style="text-align:right;font-weight:700;white-space:nowrap">${fmtNum(r.cantPend)}</td>
+            <td class="mono" style="text-align:center;white-space:nowrap">${formatRecSelloHtml(r.fechaRec, r.fechaSello, r.isServSubcRecMesVigente)}</td>
+            <td style="max-width:165px">${formatActionHtml(r)}</td>
+            <td class="mono" style="text-align:center;white-space:nowrap">${escapeHtml(r.grupoCompra || "—")}</td>
           </tr>`;
       }).join("");
 
@@ -1623,7 +1800,7 @@
           <td colspan="6">${rows.length} ítems</td>
           <td class="num" style="text-align:right">${fmtNum(totalCantSol)}</td>
           <td class="num" style="text-align:right">${fmtNum(totalCant)}</td>
-          <td colspan="2"></td>
+          <td colspan="3"></td>
         </tr>`;
 
       tbody.querySelectorAll("tr").forEach((tr) => {
@@ -1719,8 +1896,8 @@
         { label: "1. Necesidad (VA01/VA21)", done: !!r.fechaEmision, meta: `Emisión: ${fmtDate(r.fechaEmision) || "—"} · Esperada: ${fmtDate(r.fechaEsperada) || "—"} · Operador: ${r.operadorVa || "—"}` },
         { label: "2. SOLPED", done: !!r.solped, skip: r.clase === "ZPAS" && !r.solped, meta: r.solped ? `SOLPED ${r.solped} · Emitida: ${fmtDate(r.fechaSolped) || "—"} · Aprobada: ${fmtDate(r.fechaAprobSolped) || "—"} · Grupo: ${r.grupoCompra || "—"}` : "Sin SOLPED" },
         { label: "3. Orden de Compra (OC)", done: !!r.oc, skip: r.clase === "ZPAS" && !r.oc, meta: r.oc ? `OC ${r.oc} · Proveedor: ${r.proveedor} · Entrega OC: ${fmtDate(r.fechaEntregaOc) || "—"}` : "Sin OC emitida" },
-        { label: "4. Recepción", done: !!r.nroRec, skip: r.clase === "ZPAS" && !r.nroRec, meta: r.nroRec ? `Recep. ${r.nroRec} (${formatRecSelloText(r.fechaRec, r.fechaSello, " · ") || "—"}) · Recibido: ${fmtNum(r.cantRec)} · Pend: ${fmtNum(r.pendRec)}` : "Pendiente de recepción" },
-        { label: "5. Picking / VL y Carga", done: !!r.vl || !!r.nroCarga, skip: r.clase === "ZPAN" && !r.vl, meta: r.vl ? `VL ${r.vl} (${fmtDate(r.fechaPick) || "—"}) · Carga: ${r.nroCarga || "—"} ${r.txtCarga || ""}` : "Sin picking" },
+        { label: "4. Recepción", done: !!r.nroRec, skip: r.clase === "ZPAS" && !r.nroRec, meta: r.nroRec ? `Recep. ${r.nroRec} (${formatRecSelloText(r.fechaRec, r.fechaSello, " · ") || "—"})${r.almacenRec ? ` · Alm: ${r.almacenRec}` : ""} · Recibido: ${fmtNum(r.cantRec)} · Pend: ${fmtNum(r.pendRec)}` : "Pendiente de recepción" },
+        { label: "5. Picking / VL y Carga", done: !!r.vl || !!r.nroCarga, skip: r.clase === "ZPAN" && !r.vl, meta: r.vl ? `VL ${r.vl} (${fmtDate(r.fechaPick) || "—"})${r.fechaDespacho ? ` · Despacho: ${fmtDate(r.fechaDespacho)}` : ""} · Carga: ${r.nroCarga || "—"} ${r.txtCarga || ""}` : "Sin picking" },
         { label: "6. Almacenamiento / Cierre", done: !!r.fechaCumpl && CLOSED_DEFAULTS.has(r.estado.toUpperCase()), meta: r.nroAlm ? `Alm. ${r.nroAlm} (${fmtDate(r.fechaAlm) || "—"}) · Cant: ${fmtNum(r.cantAlm)}` : "Pendiente de cierre final" },
       ].filter((s) => !s.skip);
 
@@ -1731,7 +1908,7 @@
           <span class="pill p-gray">Prioridad ${escapeHtml(r.prioridad)}</span>
         </div>
         <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:9px 11px;border-radius:6px;font-size:0.83rem">
-          <strong>Acción / Siguiente paso:</strong> ${escapeHtml(r.accion)}
+          <strong>Acción / Siguiente paso:</strong> ${formatActionHtml(r)}
         </div>
         <div class="rule-reason-box">
           <span><strong>Criterio de clasificación:</strong> ${escapeHtml(r.macroReason || r.macroSheet)}</span>
@@ -1798,18 +1975,18 @@
         views: [{ showGridLines: false, state: "frozen", xSplit: 1, ySplit: 14 }],
       });
       ws.columns = [
-        { width: 3 }, { width: 16 }, { width: 17 }, { width: 13 }, { width: 26 },
-        { width: 38 }, { width: 10 }, { width: 18 }, { width: 22 },
-        { width: 15 }, { width: 12 }, { width: 20 }, { width: 34 },
+        { width: 3 }, { width: 14 }, { width: 15 }, { width: 12 }, { width: 22 },
+        { width: 32 }, { width: 8 }, { width: 16 }, { width: 19 },
+        { width: 12 }, { width: 11 }, { width: 17 }, { width: 28 }, { width: 12 },
       ];
 
-      ws.mergeCells("B2:M2");
+      ws.mergeCells("B2:N2");
       ws.getRow(2).height = 24;
       const b2 = ws.getCell("B2");
       b2.value = "PENDIENTE";
       b2.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FF" + PALETTE.textDark } };
       b2.alignment = { horizontal: "left", vertical: "center", indent: 1 };
-      for (let c = 2; c <= 13; c++) {
+      for (let c = 2; c <= 14; c++) {
         ws.getCell(2, c).fill = solid(PALETTE.sageHdr);
         ws.getCell(2, c).border = borderBox;
       }
@@ -1839,7 +2016,7 @@
       const barImgId = wb.addImage({ base64: barBase64, extension: "png" });
       ws.addImage(barImgId, { tl: { col: 5.3, row: 4.0 }, ext: { width: 410, height: 150 } });
 
-      const tblHeaders = ["VA / Pos", "Doc. Ref", "F. Esperada", "Proveedor / Origen", "Descripción del Ítem", "Días", "Estado", "Categoría", "Cant. Solicitada", "Cant. Pend.", "F. Recep. / Sello", "Acción / Notas"];
+      const tblHeaders = ["VA / Pos", "Doc. Ref", "F. Esperada", "Proveedor / Origen", "Descripción del Ítem", "Días", "Estado", "Categoría", "Cant. Solicitada", "Cant. Pend.", "F. Recep. / Sello", "Acción / Notas", "Gpo. Compra"];
       ws.getRow(startRow).height = 24;
       tblHeaders.forEach((h, i) => {
         const c = ws.getCell(startRow, i + 2);
@@ -1882,7 +2059,7 @@
         ws.getRow(rNum).height = (typeof recSelloVal === "string" && recSelloVal.includes("\n")) ? 28 : 21;
         const vals = [
           `${r.va} / ${r.pos}`, r.docRef, isoToUtcDate(r.fechaEsperada) || "—", r.proveedor, r.descripcion,
-          r.diasVsEsperada ?? "", r.estado, r.macroSheet, r.cantSol, r.cantPend, recSelloVal, r.accion,
+          r.diasVsEsperada ?? "", r.estado, r.macroSheet, r.cantSol, r.cantPend, recSelloVal, r.accion, r.grupoCompra || "—",
         ];
         vals.forEach((v, i) => {
           const c = ws.getCell(rNum, i + 2);
@@ -1914,6 +2091,22 @@
           } else if (i === 10) {
             c.alignment = { horizontal: "center", vertical: "center", wrapText: !(v instanceof Date) };
             if (v instanceof Date) c.numFmt = "dd/mm/yyyy";
+            if (r.isServSubcRecMesVigente) {
+              c.fill = solid(PALETTE.sageLight);
+              c.font = { name: "Calibri", size: 9.5, bold: true, color: { argb: "FF" + PALETTE.greenFg } };
+              c.border = {
+                top: { style: "thin", color: { argb: "FF6AA84F" } },
+                left: { style: "thin", color: { argb: "FF6AA84F" } },
+                bottom: { style: "thin", color: { argb: "FF6AA84F" } },
+                right: { style: "thin", color: { argb: "FF6AA84F" } },
+              };
+            }
+          } else if (i === 11 && r.isEntregaOcOverdue) {
+            c.alignment = { horizontal: "left", vertical: "center" };
+            c.fill = solid(PALETTE.coralBg);
+            c.font = { name: "Calibri", size: 9.5, bold: true, color: { argb: "FF" + PALETTE.coralFg } };
+          } else if (i === 12) {
+            c.alignment = { horizontal: "center", vertical: "center" };
           } else {
             c.alignment = { horizontal: "left", vertical: "center" };
           }
@@ -1924,7 +2117,7 @@
       ws.getRow(totRow).height = 23;
       const totalCantSol = pendRows.reduce((s, r) => s + r.cantSol, 0);
       const totalCant = pendRows.reduce((s, r) => s + r.cantPend, 0);
-      for (let ci = 2; ci <= 13; ci++) {
+      for (let ci = 2; ci <= 14; ci++) {
         const c = ws.getCell(totRow, ci);
         c.fill = solid(PALETTE.sageTotal); c.border = borderBox;
         c.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF" + PALETTE.textDark } };
@@ -1940,7 +2133,7 @@
       sumCell.value = { formula: `SUM(K${startRow + 1}:K${endRow})`, result: totalCant };
       sumCell.alignment = { horizontal: "right", vertical: "center" };
       sumCell.numFmt = "#,##0.##";
-      ws.autoFilter = `B${startRow}:M${endRow}`;
+      ws.autoFilter = `B${startRow}:N${endRow}`;
 
       // ===== HOJAS 2..12 (MACRO) + HOJA 13 (DATA) =====
       const buckets = {};
@@ -2033,7 +2226,7 @@
         "PI": [[buckets.pi], 0, false],
         "SERVICIOS EQUIPOS": [[buckets.seq], 0, false],
         "PIM-OT": [[buckets.pim], 0, false],
-        "EQM": [[buckets.eq1, buckets.eq2, buckets.eq3], 5, true],
+        "EQM": [[buckets.eq1, buckets.eq3], 5, true],
         "SERVICIOS": [[buckets.ser1, buckets.ser2], 3, false],
         "SUBCONTRATOS": [[buckets.subc], 0, false],
         "PICKEADO-DESPACHADO": [[buckets.pic], 0, false],
@@ -2064,6 +2257,10 @@
         const q = state.dataSearch.toLowerCase();
         rows = enrichRows(state.rawRows).filter(isOtrosCerrado);
         if (q) rows = rows.filter((r) => [r.va, r.codigo, r.descripcion, r.estado, r.grupoCompra, r.macroSheet, r.proveedor, r.oc, r.solped].join(" ").toLowerCase().includes(q));
+      } else if (state.activeTab === "ALM-CUMPLIDO") {
+        const q = state.dataSearch.toLowerCase();
+        rows = enrichRows(state.rawRows).filter((r) => r.macroSheet === "ALM-CUMPLIDO");
+        if (q) rows = rows.filter((r) => [r.va, r.codigo, r.descripcion, r.estado, r.grupoCompra, r.macroSheet, r.proveedor, r.oc, r.solped].join(" ").toLowerCase().includes(q));
       } else {
         rows = getFilteredSorted(getActiveDashboardRows());
       }
@@ -2076,6 +2273,7 @@
         ["Categoría", (r) => r.macroSheet], ["Cant. Solicitada", (r) => r.cantSol], ["Cant. Pend.", (r) => r.cantPend],
         ["F. Recep. / Sello", (r) => formatRecSelloText(r.fechaRec, r.fechaSello, " / ")],
         ["Acción / Notas", (r) => r.accion],
+        ["Gpo. Compra", (r) => r.grupoCompra || ""],
       ];
       const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
       const csv = "\uFEFF" + [cols.map((c) => esc(c[0])).join(";"), ...rows.map((r) => cols.map((c) => esc(c[1](r))).join(";"))].join("\r\n");
@@ -2112,13 +2310,15 @@
               ? ["Observaciones", "NRO DE ORDEN", ...origHeaders.slice(1)]
               : ["Observaciones", ...origHeaders.slice(1)];
 
-          const clienteVal = cleanStr(aoa[1]?.[0]);
+          const clienteOrigIdx = origHeaders.findIndex((h) => normHdr(h) === "CLIENTE");
+          const clienteVal = cleanStr(clienteOrigIdx >= 0 ? aoa[1]?.[clienteOrigIdx] : aoa[1]?.[0]);
           const dateColIdxs = new Set();
           normHeaders.forEach((h, idx) => {
             if (MACRO_DATE_COL_LETTERS.has(colIndexToLetter(idx + 1)) || isMacroDateHeader(h)) dateColIdxs.add(idx);
           });
 
           const rawRows = [];
+          const rowClientes = [];
           for (let i = 1; i < aoa.length; i++) {
             const r = aoa[i] || [];
             if (!r.some((v) => v !== null && v !== undefined && String(v).trim() !== "")) continue;
@@ -2133,9 +2333,10 @@
               if (iso) normRow[ci] = iso;
             });
             rawRows.push(normRow);
+            rowClientes.push(clienteOrigIdx >= 0 ? cleanStr(r[clienteOrigIdx]) : clienteVal);
           }
 
-          loadMatrixDataset(normHeaders, rawRows, file.name, clienteVal);
+          loadMatrixDataset(normHeaders, rawRows, file.name, clienteVal, rowClientes);
           showToast(`Cargado ${file.name} (${rawRows.length} ítems clasificados en 11 hojas)`);
         } catch (err) {
           console.error(err);
@@ -2145,17 +2346,26 @@
       reader.readAsArrayBuffer(file);
     }
 
-    function loadMatrixDataset(headers, matrixRows, fileName, cliente) {
+    function loadMatrixDataset(headers, matrixRows, fileName, cliente, rowClientes = null) {
       state.sourceFile = fileName;
       state.cliente = cliente || "";
       state.rawHeaders = headers;
       const records = matrixRows
-        .map((arr) => buildNormalizedRecord(headers, arr, cliente))
+        .map((arr, idx) => buildNormalizedRecord(headers, arr, (rowClientes && rowClientes[idx]) || cliente))
         .filter((r) => r.va || r.descripcion);
       // Ordenar Data por FECHA ENTREGA ESPERADA ascendente (igual que la macro VBA)
       records.sort((a, b) => (a.fechaEsperada || "9999-12-31").localeCompare(b.fechaEsperada || "9999-12-31"));
       state.rawRows = records;
       state.activeTab = "pendientes";
+      const cleanTitleName = String(fileName || "").replace(/\.(xlsx|xls|xlsm)$/i, "").trim();
+      if (cleanTitleName) {
+        document.title = /^seguimiento\b/i.test(cleanTitleName) ? cleanTitleName : `SEGUIMIENTO — ${cleanTitleName}`;
+      }
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "seguimiento-file-loaded", fileName: fileName || "" }, "*");
+        }
+      } catch (_) {}
       clearFilters(false);
       render();
     }

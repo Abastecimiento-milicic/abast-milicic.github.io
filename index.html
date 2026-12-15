@@ -2632,7 +2632,7 @@
 </section>
 
     <section id="panel-seguimiento" class="tab-panel" style="display: none; padding: 0; margin: 0;">
-      <iframe id="seguimientoFrame" data-src="seguimiento.html?v=20261214_125747" title="Seguimiento ZSTATUS"></iframe>
+      <iframe id="seguimientoFrame" data-src="seguimiento.html?v=20261215_085300" title="Seguimiento ZSTATUS"></iframe>
     </section>
 
   </main>
@@ -2668,6 +2668,22 @@
       'control-pedidos': 'Control de pedidos',
       'seguimiento': 'Seguimiento de pendientes ZSTATUS (ZUFARGLOG0909N)'
     };
+
+    window.seguimientoFileName = '';
+    function getSeguimientoTitle() {
+      const cleanName = String(window.seguimientoFileName || '').replace(/\.(xlsx|xls|xlsm)$/i, '').trim();
+      if (!cleanName) return TAB_SUBTITLES['seguimiento'];
+      return /^seguimiento\b/i.test(cleanName) ? cleanName : `Seguimiento — ${cleanName}`;
+    }
+    window.addEventListener('message', function(e) {
+      if (!e || !e.data || e.data.type !== 'seguimiento-file-loaded') return;
+      window.seguimientoFileName = String(e.data.fileName || '').trim();
+      const activeTab = document.querySelector('.tabs .tab.active')?.getAttribute('data-tab');
+      if (activeTab === 'seguimiento') {
+        const subtitleEl = document.getElementById('topbarSubtitle');
+        if (subtitleEl) subtitleEl.textContent = getSeguimientoTitle();
+      }
+    });
 
     let wasSidebarCollapsedBeforeFs = false;
     window.syncAppFullscreenUI = function() {
@@ -3103,6 +3119,8 @@
         } else if ((window.currentAppSector === 'sede' || (typeof window.currentAppSector === 'string' && window.currentAppSector.startsWith('sede_'))) && tabName === 'cumplimiento') {
           const sedeTitles = { sede: 'SEDE - CUMPLIMIENTO', sede_reap: 'SEDE - Reaprovicionamiento de materiales', sede_pi: 'SEDE - Pedidos de informacion', sede_servicios: 'SERVICIOS Y SUBCONTRATOS' };
           subtitleEl.textContent = sedeTitles[window.currentAppSector] || sedeTitles.sede;
+        } else if (tabName === 'seguimiento') {
+          subtitleEl.textContent = getSeguimientoTitle();
         } else {
           subtitleEl.textContent = TAB_SUBTITLES[tabName] || 'Abastecimiento';
         }

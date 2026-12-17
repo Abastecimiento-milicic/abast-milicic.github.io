@@ -817,6 +817,7 @@
           <div class="filter-strip">
             <input type="text" id="fSearch" placeholder="🔍 Buscar por VA, SOLPED, OC, código, descripción o proveedor..." />
             <select id="fCat"><option value="">Hoja Macro: Todas</option></select>
+            <select id="fGrupo"><option value="">Gpo. Compra: Todos</option></select>
             <select id="fEstado"><option value="">Estado: Todos</option></select>
             <select id="fProv"><option value="">Proveedor: Todos</option></select>
             <select id="fSort">
@@ -885,6 +886,7 @@
           </div>
           <div class="filter-strip">
             <input type="text" id="fDataSearch" placeholder="🔍 Filtrar por VA, código, descripción, estado, grupo compra, OC o proveedor..." />
+            <select id="fDataGrupo"><option value="">Gpo. Compra: Todos</option></select>
           </div>
           <div class="table-wrap" style="max-height:66vh;overflow-y:auto">
             <table class="sheet-table">
@@ -1042,7 +1044,7 @@
               <td style="text-align:center"><span class="rule-order">10</span></td>
               <td><span class="pill p-yellow">COMPRA LOCAL</span></td>
               <td>
-                <span class="rule-code">GRUPO DE COMPRA</span> es <span class="rule-code">C01</span>, <span class="rule-code">C02</span> o <span class="rule-code">C07</span>.
+                <span class="rule-code">GRUPO DE COMPRA</span> o <span class="rule-code">GRUPO DE COMPRA OC</span> es <span class="rule-code">C01</span>, <span class="rule-code">C02</span> o <span class="rule-code">C07</span>.
               </td>
             </tr>
             <tr>
@@ -1105,6 +1107,7 @@
     const MM_TYPES = new Set([
       "MATERIALES STOCK", "MATERIALES STOCK S/DEVOL", "MATERIALES STOCK C/DEVOL"
     ]);
+    const COMPRA_LOCAL_GROUPS = new Set(["C01", "C02", "C07"]);
     const MACRO_SHEETS = [
       "MM", "COMPRA LOCAL", "MATERIALES", "PI", "SERVICIOS EQUIPOS",
       "PIM-OT", "EQM", "SERVICIOS", "SUBCONTRATOS", "PICKEADO-DESPACHADO", "ALM-CUMPLIDO"
@@ -1165,12 +1168,13 @@
       rawRows: [],
       cutoffDate: todayIso(),
       scopeMode: "activos", // activos | todos
-      filters: { search: "", cat: "", estado: "", prov: "" },
+      filters: { search: "", cat: "", grupo: "", estado: "", prov: "" },
       sortMode: "fecha_asc",
       colSort: null,
       sortDir: 1,
       activeTab: "pendientes", // pendientes | <MACRO_SHEET> | Data | proveedores
       dataSearch: "",
+      dataGrupo: "",
     };
 
     function todayIso() {
@@ -1238,6 +1242,7 @@
       const e = r.clase.toUpperCase();
       const q = r.estado.toUpperCase();
       const aa = r.grupoCompra.toUpperCase();
+      const ak = (r.grupoCompraOc || "").toUpperCase();
       const p = r.tipo.toUpperCase();
       const f = r.refCliente.toUpperCase();
       const c2 = r.nroOrden;
@@ -1287,7 +1292,8 @@
       // Regla 9: MM
       if (MM_TYPES.has(p)) return { sheet: "MM", sub: "mm", reason: `Regla 9 · Tipo de ítem de stock (${r.tipo})` };
       // Regla 10: COMPRA LOCAL
-      if (aa === "C01" || aa === "C02" || aa === "C07") return { sheet: "COMPRA LOCAL", sub: "cl", reason: `Regla 10 · Grupo de compra ${r.grupoCompra}` };
+      if (COMPRA_LOCAL_GROUPS.has(aa)) return { sheet: "COMPRA LOCAL", sub: "cl", reason: `Regla 10 · Grupo de compra ${r.grupoCompra}` };
+      if (COMPRA_LOCAL_GROUPS.has(ak)) return { sheet: "COMPRA LOCAL", sub: "cl", reason: `Regla 10 · Grupo de compra OC ${r.grupoCompraOc}` };
       // Regla 11: MATERIALES
       return { sheet: "MATERIALES", sub: "mat", reason: "Regla 11 · Por defecto (no coincide con reglas 1–10)" };
     }
@@ -1382,6 +1388,7 @@
         fechaSolped: parseExcelDate(get("FECHA EMISION SOLPED")),
         fechaAprobSolped: parseExcelDate(get("FECHA APROBACION SOLPED")),
         grupoCompra: cleanStr(get("GRUPO DE COMPRA")),
+        grupoCompraOc: cleanStr(get("GRUPO DE COMPRA OC")),
         oc: cleanStr(get("NRO. OC")),
         operadorOc: cleanStr(get("OPERADOR OC")),
         fechaEntregaOc: parseExcelDate(get("FECHA ENTREGA OC")) || parseExcelDate(get("PRIMERA FECHA ENTREGA OC")),
@@ -1536,15 +1543,47 @@
       return enriched.filter((r) => !r.isClosed);
     }
 
+    function formatGrupoCompra(r, emptyFallback = "—") {
+      if (r.grupoCompra && r.grupoCompraOc && r.grupoCompraOc !== r.grupoCompra) {
+        return `${r.grupoCompra} / ${r.grupoCompraOc}`;
+      }
+      return r.grupoCompra || r.grupoCompraOc || emptyFallback;
+    }
+
+    function matchesGrupoFilter(r, grupoVal) {
+      if (!grupoVal) return true;
+      if (grupoVal === "__NONE__") return !r.grupoCompra && !r.grupoCompraOc;
+      return r.grupoCompra === grupoVal || r.grupoCompraOc === grupoVal;
+    }
+
+    function fillGrupoSelect(selId, rows, curVal) {
+      const sel = document.getElementById(selId);
+      const set = new Set();
+      let hasNone = false;
+      rows.forEach((r) => {
+        if (r.grupoCompra) set.add(r.grupoCompra);
+        if (r.grupoCompraOc) set.add(r.grupoCompraOc);
+        if (!r.grupoCompra && !r.grupoCompraOc) hasNone = true;
+      });
+      const uniq = [...set].sort((a, b) => a.localeCompare(b, "es"));
+      let html = `<option value="">Gpo. Compra: Todos</option>`;
+      html += uniq.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+      if (hasNone) html += `<option value="__NONE__">(Sin grupo)</option>`;
+      sel.innerHTML = html;
+      const valid = uniq.includes(curVal) || (curVal === "__NONE__" && hasNone);
+      sel.value = valid ? curVal : "";
+    }
+
     function getFilteredSorted(scoped) {
       const f = state.filters;
       const q = f.search.toLowerCase();
       let list = scoped.filter((r) => {
         if (f.cat && r.macroSheet !== f.cat) return false;
+        if (!matchesGrupoFilter(r, f.grupo)) return false;
         if (f.estado && r.estado !== f.estado) return false;
         if (f.prov && r.proveedor !== f.prov) return false;
         if (q) {
-          const hay = [r.va, r.pos, r.codigo, r.descripcion, r.refCliente, r.solped, r.oc, r.proveedor, r.operadorVa, r.nroCarga, r.grupoCompra, r.macroSheet, r.accion]
+          const hay = [r.va, r.pos, r.codigo, r.descripcion, r.refCliente, r.solped, r.oc, r.proveedor, r.operadorVa, r.nroCarga, r.grupoCompra, r.grupoCompraOc, r.macroSheet, r.accion]
             .join(" ").toLowerCase();
           if (!hay.includes(q)) return false;
         }
@@ -1566,6 +1605,7 @@
           if (c === "cantPend") return d * (a.cantPend - b.cantPend);
           if (c === "va") return d * (cmpStr(a.va, b.va) || (Number(a.pos) || 0) - (Number(b.pos) || 0));
           if (c === "fechaRecSello") return d * cmpStr(a.fechaRec || a.fechaSello || "9999-12-31", b.fechaRec || b.fechaSello || "9999-12-31");
+          if (c === "grupoCompra") return d * cmpStr(formatGrupoCompra(a, ""), formatGrupoCompra(b, ""));
           return d * cmpStr(String(a[c] ?? ""), String(b[c] ?? ""));
         });
       } else {
@@ -1741,6 +1781,7 @@
         sel.value = uniq.includes(cur) ? cur : "";
       };
       fill("fCat", scoped.map((r) => r.macroSheet), state.filters.cat, "Hoja Macro");
+      fillGrupoSelect("fGrupo", scoped, state.filters.grupo);
       fill("fEstado", scoped.map((r) => r.estado), state.filters.estado, "Estado");
       fill("fProv", scoped.map((r) => r.proveedor), state.filters.prov, "Proveedor");
       document.getElementById("fSort").value = state.sortMode;
@@ -1788,7 +1829,7 @@
             <td class="num" style="text-align:right;font-weight:700;white-space:nowrap">${fmtNum(r.cantPend)}</td>
             <td class="mono" style="text-align:center;white-space:nowrap">${formatRecSelloHtml(r.fechaRec, r.fechaSello, r.isServSubcRecMesVigente)}</td>
             <td style="max-width:165px">${formatActionHtml(r)}</td>
-            <td class="mono" style="text-align:center;white-space:nowrap">${escapeHtml(r.grupoCompra || "—")}</td>
+            <td class="mono" style="text-align:center;white-space:nowrap">${escapeHtml(formatGrupoCompra(r))}</td>
           </tr>`;
       }).join("");
 
@@ -1847,10 +1888,13 @@
         : isOtros
           ? state.rawRows.filter(isOtrosCerrado)
           : state.rawRows;
+      fillGrupoSelect("fDataGrupo", base, state.dataGrupo);
       const q = state.dataSearch.toLowerCase();
-      const filtered = q
-        ? base.filter((r) => [r.va, r.codigo, r.descripcion, r.estado, r.grupoCompra, r.macroSheet, r.proveedor, r.oc, r.solped].join(" ").toLowerCase().includes(q))
-        : base;
+      const filtered = base.filter((r) => {
+        if (!matchesGrupoFilter(r, state.dataGrupo)) return false;
+        if (q && ![r.va, r.codigo, r.descripcion, r.estado, r.grupoCompra, r.grupoCompraOc, r.macroSheet, r.proveedor, r.oc, r.solped].join(" ").toLowerCase().includes(q)) return false;
+        return true;
+      });
 
       document.getElementById("dataTabTitle").textContent = isAlm
         ? "ALM-CUMPLIDO (CERRADOS / ALMACENADOS)"
@@ -1872,7 +1916,7 @@
           <td class="mono" style="text-align:center;white-space:nowrap">${escapeHtml(r.va)}/${escapeHtml(r.pos)}</td>
           <td style="text-align:center"><span class="pill ${catPillClass(r.macroSheet)}">${escapeHtml(r.macroSheet)}</span></td>
           <td style="text-align:center"><span class="pill ${estadoPillClass(r.estado)}">${escapeHtml(r.estado)}</span></td>
-          <td class="mono" style="text-align:center">${escapeHtml(r.grupoCompra || "—")}</td>
+          <td class="mono" style="text-align:center">${escapeHtml(formatGrupoCompra(r))}</td>
           <td>${escapeHtml(r.tipo)}</td>
           <td>${escapeHtml(r.descripcion)}</td>
           <td class="num" style="text-align:right">${fmtNum(r.cantSol)}</td>
@@ -1895,7 +1939,7 @@
       const steps = [
         { label: "1. Necesidad (VA01/VA21)", done: !!r.fechaEmision, meta: `Emisión: ${fmtDate(r.fechaEmision) || "—"} · Esperada: ${fmtDate(r.fechaEsperada) || "—"} · Operador: ${r.operadorVa || "—"}` },
         { label: "2. SOLPED", done: !!r.solped, skip: r.clase === "ZPAS" && !r.solped, meta: r.solped ? `SOLPED ${r.solped} · Emitida: ${fmtDate(r.fechaSolped) || "—"} · Aprobada: ${fmtDate(r.fechaAprobSolped) || "—"} · Grupo: ${r.grupoCompra || "—"}` : "Sin SOLPED" },
-        { label: "3. Orden de Compra (OC)", done: !!r.oc, skip: r.clase === "ZPAS" && !r.oc, meta: r.oc ? `OC ${r.oc} · Proveedor: ${r.proveedor} · Entrega OC: ${fmtDate(r.fechaEntregaOc) || "—"}` : "Sin OC emitida" },
+        { label: "3. Orden de Compra (OC)", done: !!r.oc, skip: r.clase === "ZPAS" && !r.oc, meta: r.oc ? `OC ${r.oc} · Proveedor: ${r.proveedor} · Entrega OC: ${fmtDate(r.fechaEntregaOc) || "—"}${r.grupoCompraOc ? ` · Grupo OC: ${r.grupoCompraOc}` : ""}` : "Sin OC emitida" },
         { label: "4. Recepción", done: !!r.nroRec, skip: r.clase === "ZPAS" && !r.nroRec, meta: r.nroRec ? `Recep. ${r.nroRec} (${formatRecSelloText(r.fechaRec, r.fechaSello, " · ") || "—"})${r.almacenRec ? ` · Alm: ${r.almacenRec}` : ""} · Recibido: ${fmtNum(r.cantRec)} · Pend: ${fmtNum(r.pendRec)}` : "Pendiente de recepción" },
         { label: "5. Picking / VL y Carga", done: !!r.vl || !!r.nroCarga, skip: r.clase === "ZPAN" && !r.vl, meta: r.vl ? `VL ${r.vl} (${fmtDate(r.fechaPick) || "—"})${r.fechaDespacho ? ` · Despacho: ${fmtDate(r.fechaDespacho)}` : ""} · Carga: ${r.nroCarga || "—"} ${r.txtCarga || ""}` : "Sin picking" },
         { label: "6. Almacenamiento / Cierre", done: !!r.fechaCumpl && CLOSED_DEFAULTS.has(r.estado.toUpperCase()), meta: r.nroAlm ? `Alm. ${r.nroAlm} (${fmtDate(r.fechaAlm) || "—"}) · Cant: ${fmtNum(r.cantAlm)}` : "Pendiente de cierre final" },
@@ -1916,7 +1960,7 @@
         </div>
         <div class="detail-grid">
           <div class="detail-box"><div class="k">Código Ítem</div><div class="v mono">${escapeHtml(r.codigo)}</div></div>
-          <div class="detail-box"><div class="k">Grupo de Compra</div><div class="v mono">${escapeHtml(r.grupoCompra || "—")}</div></div>
+          <div class="detail-box"><div class="k">Grupo de Compra${r.grupoCompraOc ? " / OC" : ""}</div><div class="v mono">${escapeHtml(r.grupoCompra || "—")}${r.grupoCompraOc ? " / " + escapeHtml(r.grupoCompraOc) : ""}</div></div>
           <div class="detail-box"><div class="k">Proveedor / Origen</div><div class="v">${escapeHtml(r.proveedor)}</div></div>
           <div class="detail-box"><div class="k">Cant. Sol. / Pend.</div><div class="v num">${fmtNum(r.cantSol)} / <span style="color:var(--coral-fg)">${fmtNum(r.cantPend)}</span></div></div>
         </div>
@@ -2059,7 +2103,7 @@
         ws.getRow(rNum).height = (typeof recSelloVal === "string" && recSelloVal.includes("\n")) ? 28 : 21;
         const vals = [
           `${r.va} / ${r.pos}`, r.docRef, isoToUtcDate(r.fechaEsperada) || "—", r.proveedor, r.descripcion,
-          r.diasVsEsperada ?? "", r.estado, r.macroSheet, r.cantSol, r.cantPend, recSelloVal, r.accion, r.grupoCompra || "—",
+          r.diasVsEsperada ?? "", r.estado, r.macroSheet, r.cantSol, r.cantPend, recSelloVal, r.accion, formatGrupoCompra(r),
         ];
         vals.forEach((v, i) => {
           const c = ws.getCell(rNum, i + 2);
@@ -2255,12 +2299,12 @@
       let rows;
       if (state.activeTab === "otros_cerrados") {
         const q = state.dataSearch.toLowerCase();
-        rows = enrichRows(state.rawRows).filter(isOtrosCerrado);
-        if (q) rows = rows.filter((r) => [r.va, r.codigo, r.descripcion, r.estado, r.grupoCompra, r.macroSheet, r.proveedor, r.oc, r.solped].join(" ").toLowerCase().includes(q));
+        rows = enrichRows(state.rawRows).filter(isOtrosCerrado).filter((r) => matchesGrupoFilter(r, state.dataGrupo));
+        if (q) rows = rows.filter((r) => [r.va, r.codigo, r.descripcion, r.estado, r.grupoCompra, r.grupoCompraOc, r.macroSheet, r.proveedor, r.oc, r.solped].join(" ").toLowerCase().includes(q));
       } else if (state.activeTab === "ALM-CUMPLIDO") {
         const q = state.dataSearch.toLowerCase();
-        rows = enrichRows(state.rawRows).filter((r) => r.macroSheet === "ALM-CUMPLIDO");
-        if (q) rows = rows.filter((r) => [r.va, r.codigo, r.descripcion, r.estado, r.grupoCompra, r.macroSheet, r.proveedor, r.oc, r.solped].join(" ").toLowerCase().includes(q));
+        rows = enrichRows(state.rawRows).filter((r) => r.macroSheet === "ALM-CUMPLIDO").filter((r) => matchesGrupoFilter(r, state.dataGrupo));
+        if (q) rows = rows.filter((r) => [r.va, r.codigo, r.descripcion, r.estado, r.grupoCompra, r.grupoCompraOc, r.macroSheet, r.proveedor, r.oc, r.solped].join(" ").toLowerCase().includes(q));
       } else {
         rows = getFilteredSorted(getActiveDashboardRows());
       }
@@ -2273,7 +2317,7 @@
         ["Categoría", (r) => r.macroSheet], ["Cant. Solicitada", (r) => r.cantSol], ["Cant. Pend.", (r) => r.cantPend],
         ["F. Recep. / Sello", (r) => formatRecSelloText(r.fechaRec, r.fechaSello, " / ")],
         ["Acción / Notas", (r) => r.accion],
-        ["Gpo. Compra", (r) => r.grupoCompra || ""],
+        ["Gpo. Compra", (r) => formatGrupoCompra(r, "")],
       ];
       const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
       const csv = "\uFEFF" + [cols.map((c) => esc(c[0])).join(";"), ...rows.map((r) => cols.map((c) => esc(c[1](r))).join(";"))].join("\r\n");
@@ -2371,7 +2415,7 @@
     }
 
     function clearFilters(shouldRender = true) {
-      state.filters = { search: "", cat: "", estado: "", prov: "" };
+      state.filters = { search: "", cat: "", grupo: "", estado: "", prov: "" };
       state.colSort = null;
       state.sortMode = "fecha_asc";
       document.getElementById("fSearch").value = "";
@@ -2386,8 +2430,10 @@
       document.querySelectorAll(".view-panel").forEach((p) => p.classList.toggle("active", p.id === panelId));
       if (panelId === "panel-pendientes") {
         state.filters.cat = "";
+        state.filters.grupo = "";
       } else if (panelId === "panel-data") {
         state.dataSearch = "";
+        state.dataGrupo = "";
         document.getElementById("fDataSearch").value = "";
       }
       render();
@@ -2427,10 +2473,12 @@
 
     document.getElementById("fSearch").addEventListener("input", (e) => { state.filters.search = e.target.value; render(); });
     document.getElementById("fCat").addEventListener("change", (e) => { state.filters.cat = e.target.value; render(); });
+    document.getElementById("fGrupo").addEventListener("change", (e) => { state.filters.grupo = e.target.value; render(); });
     document.getElementById("fEstado").addEventListener("change", (e) => { state.filters.estado = e.target.value; render(); });
     document.getElementById("fProv").addEventListener("change", (e) => { state.filters.prov = e.target.value; render(); });
     document.getElementById("fSort").addEventListener("change", (e) => { state.sortMode = e.target.value; state.colSort = null; render(); });
     document.getElementById("fDataSearch").addEventListener("input", (e) => { state.dataSearch = e.target.value; renderDataTab(); });
+    document.getElementById("fDataGrupo").addEventListener("change", (e) => { state.dataGrupo = e.target.value; renderDataTab(); });
 
     document.querySelectorAll("#panel-pendientes thead th").forEach((th) => {
       th.addEventListener("click", () => {
